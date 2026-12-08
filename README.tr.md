@@ -121,8 +121,11 @@ Yukarıdaki butonlarla ya da **[Releases](https://github.com/CE-zevkirlioglu/cre
 | 🪟 **Windows** (x64) | `Credbar_0.1.0_x64-setup.exe` | Kurulumu çalıştır; Credbar sistem tepsisine yerleşir |
 
 > [!NOTE]
-> Derlemeler henüz kod imzalı değil.
-> - **macOS:** İlk açılışta uygulamaya sağ tıklayıp **Aç**'ı seç ya da `xattr -dr com.apple.quarantine /Applications/Credbar.app` çalıştır.
+> Derlemeler ad-hoc imzalı ama henüz Apple tarafından noter onaylı değil.
+> - **macOS:** Credbar'ı **Uygulamalar** klasörüne sürükle. macOS uygulamayı doğrulayamadığını söylerse **Sistem Ayarları → Gizlilik ve Güvenlik**'e gidip **Yine de Aç**'a tıkla. Ya da Terminal'de bir kez şunu çalıştır:
+>   ```bash
+>   xattr -dr com.apple.quarantine /Applications/Credbar.app
+>   ```
 > - **Windows:** SmartScreen uyarısında **Ek bilgi → Yine de çalıştır**'a tıkla.
 
 ## ⌨️ Kısayollar

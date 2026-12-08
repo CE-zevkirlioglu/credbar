@@ -119,8 +119,11 @@ Use the buttons above or grab the latest build from the **[Releases](https://git
 | 🪟 **Windows** (x64) | `Credbar_0.1.0_x64-setup.exe` | Run the installer; Credbar settles into the system tray |
 
 > [!NOTE]
-> Builds are not code-signed yet.
-> - **macOS:** On first launch, right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine /Applications/Credbar.app`.
+> Builds are ad-hoc signed but not notarized by Apple yet.
+> - **macOS:** Drag Credbar into **Applications**. If macOS says it can't verify the app, open **System Settings → Privacy & Security** and click **Open Anyway**. Or run this once in Terminal:
+>   ```bash
+>   xattr -dr com.apple.quarantine /Applications/Credbar.app
+>   ```
 > - **Windows:** When SmartScreen warns you, click **More info → Run anyway**.
 
 ## ⌨️ Shortcuts
