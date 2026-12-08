@@ -13,7 +13,7 @@ use zeroize::Zeroizing;
 pub fn copy<R: Runtime>(app: &AppHandle<R>, value: Zeroizing<String>, clear_after_secs: u32) -> Result<(), String> {
     app.clipboard()
         .write_text(value.as_str())
-        .map_err(|_| "Panoya yazılamadı.".to_string())?;
+        .map_err(|_| crate::i18n::t("Panoya yazılamadı.", "Could not write to the clipboard.").to_string())?;
 
     if clear_after_secs == 0 {
         return Ok(());

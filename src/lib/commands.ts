@@ -3,6 +3,7 @@
 // demo data is used so the UI can be developed and previewed.
 
 import { invoke } from "@tauri-apps/api/core";
+import { t } from "../i18n";
 import type {
   EntryInput,
   Entry,
@@ -50,6 +51,8 @@ export interface Backend {
   hidePanel(): Promise<void>;
   setKeepOpen(keep: boolean): Promise<void>;
   quitApp(): Promise<void>;
+  getLocale(): Promise<"tr" | "en">;
+  openDeveloperSite(): Promise<void>;
 }
 
 const tauriBackend: Backend = {
@@ -81,6 +84,8 @@ const tauriBackend: Backend = {
   hidePanel: () => invoke("hide_panel"),
   setKeepOpen: (keep) => invoke("set_keep_open", { keep }),
   quitApp: () => invoke("quit_app"),
+  getLocale: () => invoke("get_locale"),
+  openDeveloperSite: () => invoke("open_developer_site"),
 };
 
 let backendPromise: Promise<Backend> | null = null;
@@ -106,5 +111,5 @@ export const api: Backend = new Proxy({} as Backend, {
 export function errorMessage(e: unknown): string {
   if (typeof e === "string") return e;
   if (e instanceof Error) return e.message;
-  return "Beklenmeyen bir hata oluştu.";
+  return t("common.unexpectedError");
 }

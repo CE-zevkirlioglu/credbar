@@ -34,6 +34,8 @@ csv = "1"
 zeroize = { version = "1", features = ["derive"] }
 base64 = "0.22"
 thiserror = "2"
+sys-locale = "0.3"
+tauri-plugin-opener = "2"
 
 [dev-dependencies]
 tempfile = "3"

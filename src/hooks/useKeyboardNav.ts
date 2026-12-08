@@ -7,6 +7,7 @@ import { useEffect, type RefObject } from "react";
 import { api } from "../lib/commands";
 import type { ListItem } from "../lib/search";
 import { useVault } from "../store/vaultStore";
+import { t } from "../i18n";
 
 /** Keys that work in every view: Esc goes back / clears / hides, ⌘, opens settings. */
 export function useGlobalKeys() {
@@ -60,7 +61,7 @@ export function useKeyboardNav(items: ListItem[], searchRef: RefObject<HTMLInput
         e.preventDefault();
         if (mod) {
           if (item.entry.fields.username) void s.copy(item.entry.id, "username");
-          else s.showToast("Bu kayıtta kullanıcı adı yok", "info");
+          else s.showToast(t("list.noUsername"), "info");
         } else if (item.entry.secretFields.length) {
           const field = item.entry.type === "account" ? "password" : item.entry.type === "secret" ? "value" : "text";
           void s.copy(item.entry.id, field);

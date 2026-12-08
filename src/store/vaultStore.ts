@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { api, errorMessage } from "../lib/commands";
 import type { EntryInput, EntryType, EnvKind, ProjectSummary, Settings, VaultSummary } from "../lib/types";
+import { setLocale, t, type Locale } from "../i18n";
 
 export type View =
   | { name: "list" }
@@ -120,9 +121,12 @@ export const useVault = create<State>((set, get) => ({
   async load() {
     try {
       const summary = await api.getVaultSummary();
+      setLocale(summary.locale);
       const sel = reconcile(summary, null, null);
       set({ summary, loadError: null, ...sel });
     } catch (e) {
+      // The vault is unavailable, but the backend still knows the language.
+      await api.getLocale().then(setLocale, () => undefined);
       set({ loadError: errorMessage(e) });
     }
   },
@@ -130,6 +134,7 @@ export const useVault = create<State>((set, get) => ({
   async refresh() {
     try {
       const summary = await api.getVaultSummary();
+      setLocale(summary.locale);
       const { projectId, envId } = get();
       set({ summary, ...reconcile(summary, projectId, envId) });
     } catch (e) {
@@ -207,7 +212,7 @@ export const useVault = create<State>((set, get) => ({
     clearTimeout(copiedTimer);
     set({ copiedKey: `${entryId}:all` });
     copiedTimer = setTimeout(() => set({ copiedKey: null }), 1500);
-    get().showToast("Tüm alanlar kopyalandı", "success");
+    get().showToast(t("toast.copiedAll"), "success");
   },
 
   async reveal(entryId, field, autoHide = true) {
@@ -237,7 +242,7 @@ export const useVault = create<State>((set, get) => ({
   },
 
   async saveEntry(environmentId, input) {
-    const r = await get().run(() => api.upsertEntry(environmentId, input), input.id ? "Kayıt güncellendi" : "Kayıt eklendi");
+    const r = await get().run(() => api.upsertEntry(environmentId, input), input.id ? t("toast.entryUpdated") : t("toast.entryAdded"));
     if (!r) return false;
     get().concealAll();
     await get().refresh();
@@ -247,29 +252,29 @@ export const useVault = create<State>((set, get) => ({
   async togglePin(id) {
     const pinned = await get().run(() => api.togglePin(id));
     if (pinned === undefined) return;
-    get().showToast(pinned ? "Sabitlendi" : "Sabitleme kaldırıldı", "success");
+    get().showToast(pinned ? t("toast.pinned") : t("toast.unpinned"), "success");
     await get().refresh();
   },
 
   async duplicate(id) {
-    if (await get().run(() => api.duplicateEntry(id), "Kayıt çoğaltıldı")) await get().refresh();
+    if (await get().run(() => api.duplicateEntry(id), t("toast.duplicated"))) await get().refresh();
   },
 
   async moveEntry(id, envId) {
     const env = get()
       .summary?.projects.flatMap((p) => p.environments)
       .find((e) => e.id === envId);
-    if ((await get().run(() => api.moveEntry(id, envId).then(() => true), `${env?.name ?? "Ortama"} taşındı`)) !== undefined) {
+    if ((await get().run(() => api.moveEntry(id, envId).then(() => true), t("toast.movedTo", { env: env?.name ?? "" }))) !== undefined) {
       await get().refresh();
     }
   },
 
   async deleteEntry(id) {
-    if ((await get().run(() => api.deleteEntry(id).then(() => true), "Kayıt silindi")) !== undefined) await get().refresh();
+    if ((await get().run(() => api.deleteEntry(id).then(() => true), t("toast.deleted"))) !== undefined) await get().refresh();
   },
 
   async createProject(name, color) {
-    const p = await get().run(() => api.createProject(name, color), "Proje oluşturuldu");
+    const p = await get().run(() => api.createProject(name, color), t("project.created"));
     if (!p) return;
     await get().refresh();
     get().selectProject(p.id);
@@ -280,7 +285,13 @@ export const useVault = create<State>((set, get) => ({
     if (!current) return;
     const next = { ...current, ...patch };
     const saved = await get().run(() => api.updateSettings(next));
-    if (saved) set((s) => (s.summary ? { summary: { ...s.summary, settings: saved } } : {}));
+    if (!saved) return;
+    let locale: Locale | undefined;
+    if (saved.language !== current.language) {
+      locale = await api.getLocale();
+      setLocale(locale);
+    }
+    set((s) => (s.summary ? { summary: { ...s.summary, settings: saved, locale: locale ?? s.summary.locale } } : {}));
   },
 }));
 

@@ -6,6 +6,7 @@ import { useVault } from "../store/vaultStore";
 import { ENV_META, PROJECT_COLORS } from "../lib/format";
 import type { EnvKind } from "../lib/types";
 import { Button, cx, inputClass } from "./ui";
+import { t, tAround } from "../i18n";
 
 const ENV_KINDS: EnvKind[] = ["dev", "staging", "prod", "custom"];
 
@@ -95,7 +96,7 @@ export function DialogHost() {
                   <button
                     key={c}
                     type="button"
-                    aria-label={`Renk ${c}`}
+                    aria-label={t("dialog.color", { color: c })}
                     onClick={() => setColor(c)}
                     className={cx("size-5 rounded-full transition-transform duration-100 hover:scale-110", color === c && "ring-2 ring-offset-2 ring-offset-[var(--panel-solid)]")}
                     style={{ background: c, ["--tw-ring-color" as string]: c }}
@@ -116,7 +117,7 @@ export function DialogHost() {
                     )}
                   >
                     <span className={cx("size-1.5 rounded-full", ENV_META[k].dot)} />
-                    {ENV_META[k].label}
+                    {t(`env.${k}`)}
                   </button>
                 ))}
               </div>
@@ -127,7 +128,9 @@ export function DialogHost() {
         {dialog.kind === "confirm" && dialog.typeToConfirm && (
           <div className="mt-3">
             <label className="mb-1 block text-[11.5px] text-fg-2">
-              Onaylamak için <span className="font-semibold text-fg">{dialog.typeToConfirm}</span> yazın
+              {tAround("dialog.typeToConfirm", "name")[0]}
+              <span className="font-semibold text-fg">{dialog.typeToConfirm}</span>
+              {tAround("dialog.typeToConfirm", "name")[1]}
             </label>
             <input ref={inputRef} value={value} onChange={(e) => setValue(e.target.value)} className={cx(inputClass, "h-8")} autoComplete="off" spellCheck={false} />
           </div>
@@ -135,7 +138,7 @@ export function DialogHost() {
 
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="secondary" onClick={close}>
-            Vazgeç
+            {t("common.cancel")}
           </Button>
           <Button type="submit" variant={dialog.kind === "confirm" && dialog.danger ? "danger" : "primary"} disabled={!canSubmit}>
             {dialog.confirmLabel}

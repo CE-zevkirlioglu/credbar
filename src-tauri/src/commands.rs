@@ -27,7 +27,7 @@ pub struct AppState {
 }
 
 fn with_vault<T>(state: &State<'_, AppState>, f: impl FnOnce(&mut VaultService) -> VResult<T>) -> CmdResult<T> {
-    let mut guard = state.vault.lock().map_err(|_| "Vault kilitlenemedi.".to_string())?;
+    let mut guard = state.vault.lock().map_err(|_| crate::i18n::t("Vault kilitlenemedi.", "Could not lock the vault.").to_string())?;
     match guard.as_mut() {
         Some(svc) => f(svc).map_err(|e| e.to_string()),
         None => Err(state
@@ -35,7 +35,7 @@ fn with_vault<T>(state: &State<'_, AppState>, f: impl FnOnce(&mut VaultService) 
             .lock()
             .ok()
             .and_then(|e| e.clone())
-            .unwrap_or_else(|| "Vault açılamadı.".into())),
+            .unwrap_or_else(|| crate::i18n::t("Vault açılamadı.", "Could not open the vault.").into())),
     }
 }
 
@@ -171,7 +171,31 @@ pub fn update_settings(app: AppHandle, state: State<'_, AppState>, settings: Set
     if old.launch_at_login != settings.launch_at_login {
         crate::apply_autostart(&app, settings.launch_at_login)?;
     }
-    with_vault(&state, |v| v.update_settings(settings))
+    let language_changed = old.language != settings.language;
+    if language_changed {
+        crate::i18n::apply(&settings.language);
+    }
+    let saved = with_vault(&state, |v| v.update_settings(settings));
+    if language_changed {
+        let _ = tray::refresh_menu(&app);
+    }
+    saved
+}
+
+/// Resolved UI language, available even when the vault failed to open.
+#[tauri::command]
+pub fn get_locale() -> String {
+    crate::i18n::current().into()
+}
+
+/// Opens the developer's website in the default browser. The URL is fixed
+/// here so the webview cannot ask to open arbitrary links.
+#[tauri::command]
+pub fn open_developer_site(app: AppHandle) -> CmdResult<()> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener()
+        .open_url(crate::DEVELOPER_URL, None::<&str>)
+        .map_err(|_| crate::i18n::t("Tarayıcı açılamadı.", "Could not open the browser.").to_string())
 }
 
 #[tauri::command]
@@ -201,7 +225,7 @@ pub fn export_vault(state: State<'_, AppState>, format: ExportFormat, path: Stri
         };
         r.map_err(|e| crate::vault::VaultError::Invalid(e.to_string()))
     })?;
-    import_export::write_private(&PathBuf::from(path), &bytes).map_err(|_| "Dışa aktarma dosyası yazılamadı.".into())
+    import_export::write_private(&PathBuf::from(path), &bytes).map_err(|_| crate::i18n::t("Dışa aktarma dosyası yazılamadı.", "Could not write the export file.").into())
 }
 
 #[tauri::command]
@@ -227,7 +251,7 @@ pub fn apply_import(state: State<'_, AppState>, path: String, options: Option<Im
     })?;
     drop(source);
     if options.move_to_imported {
-        watcher::move_to_imported(&path).map_err(|_| "İçe aktarıldı ama dosya 'imported' klasörüne taşınamadı.".to_string())?;
+        watcher::move_to_imported(&path).map_err(|_| crate::i18n::t("İçe aktarıldı ama dosya 'imported' klasörüne taşınamadı.", "Imported, but the file could not be moved to the 'imported' folder.").to_string())?;
     }
     Ok(stats)
 }

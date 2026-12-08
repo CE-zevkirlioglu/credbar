@@ -15,9 +15,9 @@ pub const ACCOUNT: &str = "vault-key";
 
 #[derive(Debug, thiserror::Error)]
 pub enum KeyStoreError {
-    #[error("Anahtar deposuna erişilemedi: {0}")]
+    #[error("{}", crate::i18n::tf("Anahtar deposuna erişilemedi: {}", "Could not access the key store: {}", .0))]
     Backend(String),
-    #[error("Anahtar deposundaki vault anahtarı geçersiz.")]
+    #[error("{}", crate::i18n::t("Anahtar deposundaki vault anahtarı geçersiz.", "The vault key in the key store is invalid."))]
     InvalidKey,
 }
 
@@ -34,7 +34,11 @@ pub trait KeyStore: Send + Sync {
         }
         if !allow_create {
             return Err(KeyStoreError::Backend(
-                "Vault dosyası var ama anahtarı bulunamadı. Anahtar deposunu (Keychain) kontrol edin.".into(),
+                crate::i18n::t(
+                    "Vault dosyası var ama anahtarı bulunamadı. Anahtar deposunu (Keychain) kontrol edin.",
+                    "The vault file exists but its key is missing. Check the system key store (Keychain).",
+                )
+                .into(),
             ));
         }
         let key = generate_key();

@@ -3,6 +3,7 @@ import { Search, X } from "lucide-react";
 import { formatShortcut } from "../lib/format";
 import { useVault } from "../store/vaultStore";
 import { cx, Kbd } from "./ui";
+import { t } from "../i18n";
 
 export const SearchBar = forwardRef<HTMLInputElement>(function SearchBar(_props, ref) {
   const query = useVault((s) => s.query);
@@ -17,7 +18,7 @@ export const SearchBar = forwardRef<HTMLInputElement>(function SearchBar(_props,
           ref={ref}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tüm ortamlarda ara…"
+          placeholder={t("list.search")}
           spellCheck={false}
           autoComplete="off"
           autoCorrect="off"
@@ -32,7 +33,7 @@ export const SearchBar = forwardRef<HTMLInputElement>(function SearchBar(_props,
           {query ? (
             <button
               type="button"
-              aria-label="Aramayı temizle"
+              aria-label={t("list.clearSearch")}
               onClick={() => setQuery("")}
               className="flex size-5 items-center justify-center rounded-full bg-fg-3/30 text-fg-2 hover:bg-fg-3/50"
             >

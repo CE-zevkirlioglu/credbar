@@ -21,11 +21,12 @@ import { ENV_META } from "../lib/format";
 import type { EntrySummary, EntryType, EnvironmentSummary } from "../lib/types";
 import { useCurrentProject, useVault } from "../store/vaultStore";
 import { cx, IconButton, Menu, useMenu, type MenuEntry } from "./ui";
+import { t } from "../i18n";
 
-const TYPE_META: Record<EntryType, { icon: LucideIcon; tile: string; label: string }> = {
-  account: { icon: User, tile: "bg-accent-soft text-accent-text", label: "Hesap" },
-  secret: { icon: KeyRound, tile: "bg-amber-500/14 text-amber-600 dark:text-amber-400", label: "Secret" },
-  note: { icon: StickyNote, tile: "bg-slate-500/12 text-slate-600 dark:text-slate-300", label: "Not" },
+const TYPE_META: Record<EntryType, { icon: LucideIcon; tile: string; label: "type.account" | "type.secret" | "type.note" }> = {
+  account: { icon: User, tile: "bg-accent-soft text-accent-text", label: "type.account" as const },
+  secret: { icon: KeyRound, tile: "bg-amber-500/14 text-amber-600 dark:text-amber-400", label: "type.secret" as const },
+  note: { icon: StickyNote, tile: "bg-slate-500/12 text-slate-600 dark:text-slate-300", label: "type.note" as const },
 };
 
 const DOTS = "••••••••••";
@@ -58,7 +59,7 @@ function FieldLine({ entryId, field, value, secret, hint, placeholder, multiline
           e.stopPropagation();
           void copy(entryId, field);
         }}
-        title={`${label} kopyala`}
+        title={t("field.copy", { label })}
         className={cx(
           "min-w-0 flex-1 py-[3px] text-left font-mono text-[12px] leading-[18px]",
           multiline && shown ? "line-clamp-4 break-words whitespace-pre-wrap" : "truncate",
@@ -78,13 +79,13 @@ function FieldLine({ entryId, field, value, secret, hint, placeholder, multiline
       {copied && (
         <span className="anim-copied flex shrink-0 items-center gap-1 pr-1 text-[11px] font-medium text-success">
           <Check size={12} strokeWidth={2.6} />
-          Kopyalandı
+          {t("field.copied")}
         </span>
       )}
       {secret && !copied && (
         <IconButton
           icon={revealed !== undefined ? EyeOff : Eye}
-          label={revealed !== undefined ? "Gizle" : "Göster"}
+          label={revealed !== undefined ? t("common.hide") : t("common.show")}
           size="sm"
           className="opacity-0 group-hover/line:opacity-100 focus-visible:opacity-100 [.selected_&]:opacity-100"
           onClick={(e) => {
@@ -97,7 +98,7 @@ function FieldLine({ entryId, field, value, secret, hint, placeholder, multiline
       <IconButton
         icon={copied ? Check : Copy}
         tone={copied ? "success" : "default"}
-        label={`${label} kopyala`}
+        label={t("field.copy", { label })}
         size="sm"
         onClick={(e) => {
           e.stopPropagation();
@@ -142,27 +143,27 @@ export const EntryRow = memo(function EntryRow({ entry, env, index, selected, sh
   const s = useVault.getState;
   const otherEnvs = project?.environments.filter((e) => e.id !== env.id) ?? [];
   const menuItems: MenuEntry[] = [
-    { label: "Düzenle", icon: Pencil, onSelect: () => s().setView({ name: "form", entryId: entry.id }) },
-    { label: "Tüm alanları kopyala", icon: Copy, onSelect: () => void s().copyAll(entry.id) },
-    { label: entry.pinned ? "Sabitlemeyi kaldır" : "Sabitle", icon: entry.pinned ? PinOff : Pin, onSelect: () => void s().togglePin(entry.id) },
+    { label: t("common.edit"), icon: Pencil, onSelect: () => s().setView({ name: "form", entryId: entry.id }) },
+    { label: t("row.copyAll"), icon: Copy, onSelect: () => void s().copyAll(entry.id) },
+    { label: entry.pinned ? t("row.unpin") : t("row.pin"), icon: entry.pinned ? PinOff : Pin, onSelect: () => void s().togglePin(entry.id) },
     {
-      label: "Başka ortama taşı",
+      label: t("row.move"),
       icon: ArrowRightLeft,
       disabled: otherEnvs.length === 0,
       children: otherEnvs.map((e) => ({ label: e.name, dot: dotColor(e.kind), onSelect: () => void s().moveEntry(entry.id, e.id) })),
     },
-    { label: "Çoğalt", icon: CopyPlus, onSelect: () => void s().duplicate(entry.id) },
+    { label: t("row.duplicate"), icon: CopyPlus, onSelect: () => void s().duplicate(entry.id) },
     "separator",
     {
-      label: "Sil",
+      label: t("common.delete"),
       icon: Trash2,
       danger: true,
       onSelect: () =>
         s().openDialog({
           kind: "confirm",
-          title: `“${entry.label}” silinsin mi?`,
-          description: "Bu kayıt kalıcı olarak silinecek. Bu işlem geri alınamaz.",
-          confirmLabel: "Sil",
+          title: t("row.deleteTitle", { name: entry.label }),
+          description: t("row.deleteDesc"),
+          confirmLabel: t("common.delete"),
           danger: true,
           onConfirm: () => s().deleteEntry(entry.id),
         }),
@@ -198,7 +199,7 @@ export const EntryRow = memo(function EntryRow({ entry, env, index, selected, sh
       <div className="min-w-0 flex-1">
         <div className="flex h-6 items-center gap-1.5">
           <span className="truncate text-[13px] font-medium text-fg">{entry.label}</span>
-          {entry.pinned && <Pin size={11} strokeWidth={2.4} className="shrink-0 rotate-45 text-accent" aria-label="Sabitlenmiş" />}
+          {entry.pinned && <Pin size={11} strokeWidth={2.4} className="shrink-0 rotate-45 text-accent" aria-label={t("row.pinned")} />}
           {entry.fields.role && (
             <span className="shrink-0 rounded-[4px] bg-field px-1.5 py-px text-[10.5px] font-medium text-fg-2 shadow-[inset_0_0_0_0.5px_var(--line)]">
               {entry.fields.role}
@@ -215,7 +216,7 @@ export const EntryRow = memo(function EntryRow({ entry, env, index, selected, sh
               <IconButton
                 icon={urlCopied ? Check : Link2}
                 tone={urlCopied ? "success" : "default"}
-                label="URL kopyala"
+                label={t("field.copyUrl")}
                 size="sm"
                 className={cx(!urlCopied && "opacity-0 group-hover:opacity-100 [.selected_&]:opacity-100")}
                 onClick={(e) => {
@@ -226,7 +227,7 @@ export const EntryRow = memo(function EntryRow({ entry, env, index, selected, sh
             )}
             <IconButton
               icon={MoreHorizontal}
-              label="Diğer işlemler"
+              label={t("row.more")}
               size="sm"
               active={!!menu.anchor}
               className={cx(!menu.anchor && "opacity-0 group-hover:opacity-100 [.selected_&]:opacity-100")}
@@ -241,22 +242,22 @@ export const EntryRow = memo(function EntryRow({ entry, env, index, selected, sh
         <div className="mt-0.5">
           {entry.type === "account" && (
             <>
-              {username && <FieldLine entryId={entry.id} field="username" value={username} label="Kullanıcı adı" />}
-              {hasPassword && <FieldLine entryId={entry.id} field="password" secret label="Şifre" />}
-              {!username && !hasPassword && <p className="py-0.5 text-[12px] text-fg-3 italic">Boş hesap</p>}
+              {username && <FieldLine entryId={entry.id} field="username" value={username} label={t("field.username")} />}
+              {hasPassword && <FieldLine entryId={entry.id} field="password" secret label={t("field.password")} />}
+              {!username && !hasPassword && <p className="py-0.5 text-[12px] text-fg-3 italic">{t("row.emptyAccount")}</p>}
             </>
           )}
           {entry.type === "secret" &&
             (entry.secretFields.includes("value") ? (
-              <FieldLine entryId={entry.id} field="value" secret hint={entry.hint} label="Değer" />
+              <FieldLine entryId={entry.id} field="value" secret hint={entry.hint} label={t("field.value")} />
             ) : (
-              <p className="py-0.5 text-[12px] text-fg-3 italic">Değer yok</p>
+              <p className="py-0.5 text-[12px] text-fg-3 italic">{t("row.noValue")}</p>
             ))}
           {entry.type === "note" &&
             (entry.secretFields.includes("text") ? (
-              <FieldLine entryId={entry.id} field="text" secret multiline placeholder="Gizli not" label="Not" />
+              <FieldLine entryId={entry.id} field="text" secret multiline placeholder={t("field.secretNote")} label={t("field.note")} />
             ) : (
-              <p className="py-0.5 text-[12px] text-fg-3 italic">Boş not</p>
+              <p className="py-0.5 text-[12px] text-fg-3 italic">{t("row.emptyNote")}</p>
             ))}
         </div>
       </div>

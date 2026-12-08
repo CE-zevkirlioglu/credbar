@@ -5,6 +5,7 @@ import { ENV_META } from "../lib/format";
 import type { ImportOptions, ImportPreview as Preview } from "../lib/types";
 import { useVault } from "../store/vaultStore";
 import { Button, cx, IconButton, Menu, useMenu } from "./ui";
+import { t, tAround } from "../i18n";
 
 function Stat({ value, label, tone }: { value: number; label: string; tone: "add" | "update" | "same" }) {
   return (
@@ -68,7 +69,7 @@ export function ImportPreview({ path, fromWatcher }: { path: string; fromWatcher
   const apply = async () => {
     if (!preview) return;
     if (preview.needsTarget && (!targetProject || !targetEnv)) {
-      showToast("Hedef proje ve ortam seçin.", "error");
+      showToast(t("import.needTarget"), "error");
       return;
     }
     setBusy(true);
@@ -79,8 +80,8 @@ export function ImportPreview({ path, fromWatcher }: { path: string; fromWatcher
         useVault.getState().selectProject(targetProject.id);
         useVault.getState().selectEnv(targetEnv.id);
       }
-      const parts = [stats.added && `${stats.added} eklendi`, stats.updated && `${stats.updated} güncellendi`].filter(Boolean);
-      showToast(parts.length ? `İçe aktarıldı: ${parts.join(", ")}` : "Değişiklik yok, kayıtlar zaten güncel", "success");
+      const parts = [stats.added && t("import.added", { n: stats.added }), stats.updated && t("import.updated", { n: stats.updated })].filter(Boolean);
+      showToast(parts.length ? t("import.done", { parts: parts.join(", ") }) : t("import.noChanges"), "success");
       setView({ name: "list" });
     } catch (e) {
       showToast(errorMessage(e), "error");
@@ -95,8 +96,8 @@ export function ImportPreview({ path, fromWatcher }: { path: string; fromWatcher
   return (
     <div className="anim-slide flex h-full flex-col">
       <header className="flex h-11 shrink-0 items-center gap-1 border-b border-line px-2">
-        <IconButton icon={ChevronLeft} label="Geri" onClick={() => setView({ name: "list" })} />
-        <h2 className="flex-1 text-[13.5px] font-semibold">İçe aktar</h2>
+        <IconButton icon={ChevronLeft} label={t("common.back")} onClick={() => setView({ name: "list" })} />
+        <h2 className="flex-1 text-[13.5px] font-semibold">{t("import.title")}</h2>
       </header>
 
       <div className="scroll flex-1 space-y-4 px-4 py-4">
@@ -104,7 +105,9 @@ export function ImportPreview({ path, fromWatcher }: { path: string; fromWatcher
           <div className="flex items-start gap-2 rounded-[10px] bg-accent-soft px-3 py-2 text-[12px] text-accent-text">
             <FolderInput size={14} className="mt-px shrink-0" />
             <span>
-              İçe aktarma klasöründe <b className="font-semibold">{fileName}</b> bulundu. İçe aktarılsın mı? Dosya sonra <span className="font-mono">imported/</span> klasörüne taşınır.
+              {tAround("import.found", "file")[0]}
+              <b className="font-semibold">{fileName}</b>
+              {tAround("import.found", "file")[1]}
             </span>
           </div>
         )}
@@ -126,13 +129,13 @@ export function ImportPreview({ path, fromWatcher }: { path: string; fromWatcher
 
         {!preview && !error && (
           <div className="flex items-center justify-center gap-2 py-8 text-[12.5px] text-fg-3">
-            <Loader2 size={15} className="animate-spin" /> Dosya okunuyor…
+            <Loader2 size={15} className="animate-spin" /> {t("import.reading")}
           </div>
         )}
 
         {preview?.needsTarget && summary && (
           <div>
-            <div className="mb-1.5 px-0.5 text-[11.5px] font-medium text-fg-2">Hedef · her satır bir secret kaydına dönüşür</div>
+            <div className="mb-1.5 px-0.5 text-[11.5px] font-medium text-fg-2">{t("import.target")}</div>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -140,7 +143,7 @@ export function ImportPreview({ path, fromWatcher }: { path: string; fromWatcher
                 className="flex h-8 items-center gap-2 rounded-md bg-field px-2.5 text-left text-[12.5px] shadow-[inset_0_0_0_0.5px_var(--line)] hover:bg-hover"
               >
                 {targetProject ? <span className="size-2 shrink-0 rounded-full" style={{ background: targetProject.color }} /> : null}
-                <span className="min-w-0 flex-1 truncate">{targetProject?.name ?? "Proje seç"}</span>
+                <span className="min-w-0 flex-1 truncate">{targetProject?.name ?? t("import.pickProject")}</span>
                 <ChevronDown size={13} className="text-fg-3" />
               </button>
               <button
@@ -150,7 +153,7 @@ export function ImportPreview({ path, fromWatcher }: { path: string; fromWatcher
                 className="flex h-8 items-center gap-2 rounded-md bg-field px-2.5 text-left text-[12.5px] shadow-[inset_0_0_0_0.5px_var(--line)] hover:bg-hover disabled:opacity-50"
               >
                 {targetEnv ? <span className={cx("size-1.5 shrink-0 rounded-full", ENV_META[targetEnv.kind].dot)} /> : null}
-                <span className="min-w-0 flex-1 truncate">{targetEnv?.name ?? "Ortam seç"}</span>
+                <span className="min-w-0 flex-1 truncate">{targetEnv?.name ?? t("import.pickEnv")}</span>
                 <ChevronDown size={13} className="text-fg-3" />
               </button>
             </div>
@@ -160,18 +163,22 @@ export function ImportPreview({ path, fromWatcher }: { path: string; fromWatcher
         {preview && (
           <>
             <div>
-              <div className="mb-1.5 px-0.5 text-[11.5px] font-medium text-fg-2">Önizleme · {preview.total} kayıt</div>
+              <div className="mb-1.5 px-0.5 text-[11.5px] font-medium text-fg-2">{t("import.preview", { n: preview.total })}</div>
               <div className="flex gap-2">
-                <Stat value={preview.stats.added} label="eklenecek" tone="add" />
-                <Stat value={preview.stats.updated} label="güncellenecek" tone="update" />
-                <Stat value={preview.stats.unchanged} label="değişmeyecek" tone="same" />
+                <Stat value={preview.stats.added} label={t("import.toAdd")} tone="add" />
+                <Stat value={preview.stats.updated} label={t("import.toUpdate")} tone="update" />
+                <Stat value={preview.stats.unchanged} label={t("import.unchanged")} tone="same" />
               </div>
               {(preview.stats.projectsCreated > 0 || preview.stats.environmentsCreated > 0) && (
                 <p className="mt-2 px-0.5 text-[11.5px] text-fg-2">
-                  {[preview.stats.projectsCreated && `${preview.stats.projectsCreated} yeni proje`, preview.stats.environmentsCreated && `${preview.stats.environmentsCreated} yeni ortam`]
-                    .filter(Boolean)
-                    .join(" ve ")}{" "}
-                  oluşturulacak.
+                  {t("import.willCreate", {
+                    what: [
+                      preview.stats.projectsCreated && t("import.newProjects", { n: preview.stats.projectsCreated }),
+                      preview.stats.environmentsCreated && t("import.newEnvs", { n: preview.stats.environmentsCreated }),
+                    ]
+                      .filter(Boolean)
+                      .join(t("import.and")),
+                  })}
                 </p>
               )}
             </div>
@@ -190,9 +197,9 @@ export function ImportPreview({ path, fromWatcher }: { path: string; fromWatcher
       </div>
 
       <footer className="flex h-12 shrink-0 items-center justify-end gap-2 border-t border-line px-3">
-        <Button onClick={() => setView({ name: "list" })}>Vazgeç</Button>
+        <Button onClick={() => setView({ name: "list" })}>{t("common.cancel")}</Button>
         <Button variant="primary" onClick={() => void apply()} disabled={!preview || busy || (preview.needsTarget && !targetEnv)}>
-          {busy ? "İçe aktarılıyor…" : "İçe aktar"}
+          {busy ? t("import.importing") : t("import.title")}
         </Button>
       </footer>
 

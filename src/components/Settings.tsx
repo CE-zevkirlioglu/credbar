@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, Download, FolderOpen, HardDrive, Keyboard, Power, Upload, X } from "lucide-react";
+import { ChevronLeft, Download, ExternalLink, FolderOpen, HardDrive, Keyboard, Power, Upload, X } from "lucide-react";
 import { api } from "../lib/commands";
 import { pickExportPath, pickFolder, pickImportFile } from "../lib/files";
-import { accelFromEvent, CLIPBOARD_OPTIONS, formatShortcut } from "../lib/format";
+import { accelFromEvent, CLIPBOARD_SECONDS, formatShortcut, MOD } from "../lib/format";
+import { t } from "../i18n";
 import type { ExportFormat } from "../lib/types";
 import { useVault } from "../store/vaultStore";
 import { CredbarAppIcon } from "./CredbarMark";
@@ -62,11 +63,11 @@ function ShortcutRecorder({ value, onChange }: { value: string; onChange: (v: st
       )}
     >
       {recording ? (
-        <span className="animate-pulse">Kısayola bas…</span>
+        <span className="animate-pulse">{t("settings.pressShortcut")}</span>
       ) : value ? (
         <span className="tracking-[0.08em]">{formatShortcut(value)}</span>
       ) : (
-        <span className="text-fg-3">Yok</span>
+        <span className="text-fg-3">{t("settings.none")}</span>
       )}
     </button>
   );
@@ -90,17 +91,14 @@ export function Settings({ section }: { section?: "about" }) {
   const doExport = (format: ExportFormat) => {
     openDialog({
       kind: "confirm",
-      title: "Şifrelenmemiş dışa aktarma",
-      description:
-        format === "json"
-          ? "Bu dosya şifrelenmemiş olacak: tüm şifreler ve anahtarlar düz metin olarak yazılır. Dosyayı güvenli bir yerde saklayın ve işiniz bitince silin."
-          : "CSV dosyası şifrelenmemiş olacak: tüm şifreler ve anahtarlar düz metin olarak yazılır. Dosyayı güvenli bir yerde saklayın ve işiniz bitince silin.",
-      confirmLabel: "Devam et",
+      title: t("settings.exportTitle"),
+      description: format === "json" ? t("settings.exportWarnJson") : t("settings.exportWarnCsv"),
+      confirmLabel: t("common.continue"),
       danger: true,
       onConfirm: async () => {
         const path = await pickExportPath(format);
         if (!path) return;
-        await run(() => api.exportVault(format, path), `Dışa aktarıldı: ${path.split(/[\\/]/).pop()}`);
+        await run(() => api.exportVault(format, path), t("toast.exported", { file: path.split(/[\\/]/).pop() ?? path }));
       },
     });
   };
@@ -118,51 +116,64 @@ export function Settings({ section }: { section?: "about" }) {
   return (
     <div className="anim-slide flex h-full flex-col">
       <header className="flex h-11 shrink-0 items-center gap-1 border-b border-line px-2">
-        <IconButton icon={ChevronLeft} label="Geri" onClick={() => setView({ name: "list" })} />
-        <h2 className="flex-1 text-[13.5px] font-semibold">Ayarlar</h2>
+        <IconButton icon={ChevronLeft} label={t("common.back")} onClick={() => setView({ name: "list" })} />
+        <h2 className="flex-1 text-[13.5px] font-semibold">{t("common.settings")}</h2>
       </header>
 
       <div ref={scrollRef} className="scroll flex-1 space-y-4 px-3.5 py-3.5">
-        <Section title="Genel">
+        <Section title={t("settings.general")}>
+          <div className="px-3 py-2.5">
+            <div className="mb-2 text-[13px] text-fg">{t("settings.language")} · Language</div>
+            <Segmented
+              className="w-full"
+              value={s.language}
+              onChange={(v) => void update({ language: v })}
+              options={[
+                { value: "auto", label: t("settings.languageSystem") },
+                { value: "tr", label: "Türkçe" },
+                { value: "en", label: "English" },
+              ]}
+            />
+          </div>
           <div className="px-3 py-2.5">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-[13px] text-fg">Panoyu temizle</span>
-              <span className="text-[11.5px] text-fg-3">kopyaladıktan sonra</span>
+              <span className="text-[13px] text-fg">{t("settings.clearClipboard")}</span>
+              <span className="text-[11.5px] text-fg-3">{t("settings.afterCopy")}</span>
             </div>
             <Segmented
               className="w-full"
               value={s.clipboardClearSeconds}
               onChange={(v) => void update({ clipboardClearSeconds: v })}
-              options={CLIPBOARD_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+              options={CLIPBOARD_SECONDS.map((n) => ({ value: n as number, label: n === 0 ? t("settings.off") : t("settings.seconds", { n }) }))}
             />
           </div>
-          <Row label="Global kısayol" description="Paneli açar ve aramaya odaklanır">
+          <Row label={t("settings.shortcut")} description={t("settings.shortcutDesc")}>
             <ShortcutRecorder value={s.globalShortcut} onChange={(v) => void update({ globalShortcut: v })} />
           </Row>
-          <Row label="Oturum açılışında başlat">
-            <Switch checked={s.launchAtLogin} onChange={(v) => void update({ launchAtLogin: v })} label="Oturum açılışında başlat" />
+          <Row label={t("settings.launchAtLogin")}>
+            <Switch checked={s.launchAtLogin} onChange={(v) => void update({ launchAtLogin: v })} label={t("settings.launchAtLogin")} />
           </Row>
-          <Row label="Değerleri maskele" description="Şifre ve anahtarları •••• olarak göster">
-            <Switch checked={s.maskValues} onChange={(v) => void update({ maskValues: v })} label="Değerleri maskele" />
+          <Row label={t("settings.mask")} description={t("settings.maskDesc")}>
+            <Switch checked={s.maskValues} onChange={(v) => void update({ maskValues: v })} label={t("settings.mask")} />
           </Row>
         </Section>
 
-        <Section title="İçe / dışa aktarma">
+        <Section title={t("settings.importExport")}>
           <Row
-            label="İçe aktarma klasörü"
-            description={s.importFolder ? <span className="font-mono text-[11px]" title={s.importFolder}>{s.importFolder}</span> : "Bırakılan .json, .csv, .env dosyalarını yakala"}
+            label={t("settings.importFolder")}
+            description={s.importFolder ? <span className="font-mono text-[11px]" title={s.importFolder}>{s.importFolder}</span> : t("settings.importFolderDesc")}
           >
-            {s.importFolder && <IconButton icon={X} label="Klasörü kaldır" size="sm" onClick={() => void update({ importFolder: null })} />}
+            {s.importFolder && <IconButton icon={X} label={t("settings.removeFolder")} size="sm" onClick={() => void update({ importFolder: null })} />}
             <Button size="sm" icon={FolderOpen} onClick={() => void chooseFolder()}>
-              {s.importFolder ? "Değiştir" : "Seç…"}
+              {s.importFolder ? t("settings.change") : t("settings.choose")}
             </Button>
           </Row>
-          <Row label="İçe aktar" description="Credbar JSON, CSV veya .env">
+          <Row label={t("settings.import")} description={t("settings.importDesc")}>
             <Button size="sm" icon={Download} onClick={() => void doImport()}>
-              Dosya seç…
+              {t("settings.chooseFile")}
             </Button>
           </Row>
-          <Row label="Dışa aktar" description="Şifrelenmemiş dosya oluşturur">
+          <Row label={t("settings.export")} description={t("settings.exportDesc")}>
             <Button size="sm" icon={Upload} onClick={() => doExport("json")}>
               JSON
             </Button>
@@ -172,36 +183,51 @@ export function Settings({ section }: { section?: "about" }) {
           </Row>
         </Section>
 
-        <Section title="Depolama">
-          <Row label="Vault dosyası" description={<span className="font-mono text-[11px]" title={summary.vaultPath}>{summary.vaultPath}</span>}>
+        <Section title={t("settings.storage")}>
+          <Row label={t("settings.vaultFile")} description={<span className="font-mono text-[11px]" title={summary.vaultPath}>{summary.vaultPath}</span>}>
             <Button size="sm" icon={HardDrive} onClick={() => void run(() => api.revealVaultInFinder())}>
-              Göster
+              {t("common.show")}
             </Button>
           </Row>
         </Section>
 
-        <Section title="Hakkında" id="about">
+        <Section title={t("settings.about")} id="about">
           <div className="flex items-center gap-3 px-3 py-3">
             <CredbarAppIcon size={40} />
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-semibold text-fg">Credbar 0.1.0</div>
-              <div className="text-[11.5px] text-fg-2">Test kimlik bilgileri, menü çubuğunda.</div>
+              <div className="text-[11.5px] text-fg-2">{t("settings.tagline")}</div>
             </div>
           </div>
           <div className="space-y-1.5 px-3 py-2.5 text-[11.5px] leading-relaxed text-fg-2">
             <p>
-              <span className="font-medium text-fg">Local-first.</span> Hiçbir veri internete gitmez; hesap, sunucu veya telemetri yok.
+              <span className="font-medium text-fg">{t("settings.localFirst")}</span> {t("settings.localFirstDesc")}
             </p>
             <p>
-              <span className="font-medium text-fg">Şifreli.</span> Vault diskte AES-256-GCM ile şifreli durur; anahtar sistem anahtar deposunda (Keychain) saklanır.
+              <span className="font-medium text-fg">{t("settings.encrypted")}</span> {t("settings.encryptedDesc")}
             </p>
           </div>
-          <Row label="Klavye kısayolları" description="↑↓ seç · ⏎ şifreyi kopyala · ⌘⏎ kullanıcı adı · ⌘1–9 ortam · ⌘N yeni · ⌘F ara">
+          <div className="flex items-center gap-3 px-3 py-2.5">
+            <div className="min-w-0 flex-1">
+              <div className="text-[11.5px] text-fg-3">{t("settings.developer")}</div>
+              <div className="text-[13px] font-medium text-fg">Coşkun Emre Zevkirlioğlu</div>
+            </div>
+            <button
+              type="button"
+              title={t("settings.openSite")}
+              onClick={() => void run(() => api.openDeveloperSite())}
+              className="flex h-7 items-center gap-1.5 rounded-md px-2 text-[12.5px] font-medium text-accent-text transition-colors hover:bg-accent-soft"
+            >
+              cezevkirlioglu.com
+              <ExternalLink size={12} strokeWidth={2.2} />
+            </button>
+          </div>
+          <Row label={t("settings.shortcuts")} description={t("settings.shortcutsDesc", { mod: MOD })}>
             <Keyboard size={15} className="text-fg-3" />
           </Row>
-          <Row label="Credbar'dan çık">
-            <Button size="sm" variant="ghost" icon={Power} className="text-danger hover:text-danger" onClick={() => void api.quitApp()}>
-              Çık
+          <Row label={t("settings.quitCredbar")}>
+            <Button size="sm" variant="danger" icon={Power} onClick={() => void api.quitApp()}>
+              {t("common.quit")}
             </Button>
           </Row>
         </Section>

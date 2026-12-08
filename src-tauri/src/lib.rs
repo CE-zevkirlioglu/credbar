@@ -2,6 +2,7 @@
 
 mod clipboard;
 mod commands;
+mod i18n;
 mod import_export;
 mod tray;
 mod vault;
@@ -31,7 +32,11 @@ pub fn apply_shortcut<R: Runtime>(app: &AppHandle<R>, shortcut: &str, previous: 
             if let Some(prev) = previous.filter(|p| !p.is_empty()) {
                 let _ = gs.register(prev);
             }
-            Err(format!("Kısayol kaydedilemedi: {shortcut}. Başka bir uygulama kullanıyor olabilir."))
+            Err(crate::i18n::tf(
+                "Kısayol kaydedilemedi: {}. Başka bir uygulama kullanıyor olabilir.",
+                "Could not register the shortcut {}. Another app may be using it.",
+                shortcut,
+            ))
         }
     }
 }
@@ -49,8 +54,10 @@ pub fn apply_autostart<R: Runtime>(app: &AppHandle<R>, enabled: bool) -> Result<
         (false, true) => al.disable(),
         _ => Ok(()),
     };
-    res.map_err(|_| "Oturum açılışında başlatma ayarı değiştirilemedi.".to_string())
+    res.map_err(|_| crate::i18n::t("Oturum açılışında başlatma ayarı değiştirilemedi.", "Could not change the launch at login setting.").to_string())
 }
+
+pub const DEVELOPER_URL: &str = "https://cezevkirlioglu.com";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -58,6 +65,7 @@ pub fn run() {
         .plugin(tauri_plugin_positioner::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -74,6 +82,7 @@ pub fn run() {
         .manage(watcher::WatcherState::default())
         .setup(|app| {
             tray::platform_setup(app);
+            i18n::apply("auto");
 
             let handle = app.handle().clone();
             let dir = handle.path().app_data_dir()?;
@@ -81,6 +90,7 @@ pub fn run() {
             match VaultService::open(dir, &OsKeyStore) {
                 Ok((svc, first_run)) => {
                     let settings = svc.vault.settings.clone();
+                    i18n::apply(&settings.language);
                     if let Ok(mut slot) = state.vault.lock() {
                         *slot = Some(svc);
                     }
@@ -144,6 +154,8 @@ pub fn run() {
             commands::hide_panel,
             commands::set_keep_open,
             commands::quit_app,
+            commands::get_locale,
+            commands::open_developer_site,
         ])
         .run(tauri::generate_context!());
     if let Err(e) = result {

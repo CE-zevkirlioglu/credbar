@@ -21,7 +21,7 @@ pub enum VaultError {
     Storage(#[from] StorageError),
     #[error("{0}")]
     KeyStore(#[from] KeyStoreError),
-    #[error("{0} bulunamadı.")]
+    #[error("{}", crate::i18n::tf("{} bulunamadı.", "{} not found.", .0))]
     NotFound(&'static str),
     #[error("{0}")]
     Invalid(String),
@@ -68,13 +68,14 @@ impl VaultService {
             projects: self.vault.projects.iter().map(ProjectSummary::from).collect(),
             settings: self.vault.settings.clone(),
             vault_path: self.path().to_string_lossy().into_owned(),
+            locale: crate::i18n::current().into(),
         }
     }
 
     // ---------------------------------------------------------------- lookups
 
     fn project_idx(&self, id: &str) -> VResult<usize> {
-        self.vault.projects.iter().position(|p| p.id == id).ok_or(VaultError::NotFound("Proje"))
+        self.vault.projects.iter().position(|p| p.id == id).ok_or(VaultError::NotFound(crate::i18n::t("Proje", "Project")))
     }
 
     fn env_idx(&self, id: &str) -> VResult<(usize, usize)> {
@@ -83,7 +84,7 @@ impl VaultService {
                 return Ok((pi, ei));
             }
         }
-        Err(VaultError::NotFound("Ortam"))
+        Err(VaultError::NotFound(crate::i18n::t("Ortam", "Environment")))
     }
 
     fn entry_idx(&self, id: &str) -> VResult<(usize, usize, usize)> {
@@ -94,7 +95,7 @@ impl VaultService {
                 }
             }
         }
-        Err(VaultError::NotFound("Kayıt"))
+        Err(VaultError::NotFound(crate::i18n::t("Kayıt", "Entry")))
     }
 
     pub fn entry(&self, id: &str) -> VResult<&Entry> {
@@ -109,7 +110,7 @@ impl VaultService {
     // --------------------------------------------------------------- projects
 
     pub fn create_project(&mut self, name: &str, color: &str) -> VResult<ProjectSummary> {
-        let name = clean_name(name, "Proje adı")?;
+        let name = clean_name(name, crate::i18n::t("Proje adı", "Project name"))?;
         let project = Project::new(name, sanitize_color(color));
         let summary = ProjectSummary::from(&project);
         self.vault.projects.push(project);
@@ -118,7 +119,7 @@ impl VaultService {
     }
 
     pub fn rename_project(&mut self, id: &str, name: &str) -> VResult<()> {
-        let name = clean_name(name, "Proje adı")?;
+        let name = clean_name(name, crate::i18n::t("Proje adı", "Project name"))?;
         let pi = self.project_idx(id)?;
         self.vault.projects[pi].name = name;
         self.touch_project(pi);
@@ -145,7 +146,7 @@ impl VaultService {
     // ----------------------------------------------------------- environments
 
     pub fn create_environment(&mut self, project_id: &str, name: &str, kind: EnvKind) -> VResult<EnvironmentSummary> {
-        let name = clean_name(name, "Ortam adı")?;
+        let name = clean_name(name, crate::i18n::t("Ortam adı", "Environment name"))?;
         let pi = self.project_idx(project_id)?;
         let env = Environment::new(name, kind);
         let summary = EnvironmentSummary::from(&env);
@@ -156,7 +157,7 @@ impl VaultService {
     }
 
     pub fn update_environment(&mut self, id: &str, name: &str, kind: Option<EnvKind>) -> VResult<()> {
-        let name = clean_name(name, "Ortam adı")?;
+        let name = clean_name(name, crate::i18n::t("Ortam adı", "Environment name"))?;
         let (pi, ei) = self.env_idx(id)?;
         let env = &mut self.vault.projects[pi].environments[ei];
         env.name = name;
@@ -170,7 +171,7 @@ impl VaultService {
     pub fn delete_environment(&mut self, id: &str) -> VResult<()> {
         let (pi, ei) = self.env_idx(id)?;
         if self.vault.projects[pi].environments.len() <= 1 {
-            return Err(VaultError::Invalid("Bir projede en az bir ortam bulunmalı.".into()));
+            return Err(VaultError::Invalid(crate::i18n::t("Bir projede en az bir ortam bulunmalı.", "A project needs at least one environment.").into()));
         }
         self.vault.projects[pi].environments.remove(ei);
         self.touch_project(pi);
@@ -182,7 +183,7 @@ impl VaultService {
     pub fn upsert_entry(&mut self, environment_id: &str, input: EntryInput) -> VResult<EntrySummary> {
         let label = input.label.trim();
         if label.is_empty() {
-            return Err(VaultError::Invalid("Kayıt adı boş olamaz.".into()));
+            return Err(VaultError::Invalid(crate::i18n::t("Kayıt adı boş olamaz.", "Entry name cannot be empty.").into()));
         }
         let now = now_iso();
         let (pi, ei) = self.env_idx(environment_id)?;
@@ -285,7 +286,7 @@ impl VaultService {
         let field = if field == "primary" { entry.entry_type.primary_field() } else { field };
         match entry.fields.get(field) {
             Some(v) if !v.is_empty() => Ok(Zeroizing::new(v.clone())),
-            _ => Err(VaultError::NotFound("Alan")),
+            _ => Err(VaultError::NotFound(crate::i18n::t("Alan", "Field"))),
         }
     }
 
@@ -308,7 +309,7 @@ impl VaultService {
             }
         }
         if !entry.notes.trim().is_empty() {
-            out.push_str("\nNotlar: ");
+            out.push_str(crate::i18n::t("\nNotlar: ", "\nNotes: "));
             out.push_str(entry.notes.trim());
         }
         Ok(out)
@@ -342,10 +343,10 @@ impl VaultService {
 fn clean_name(name: &str, what: &str) -> VResult<String> {
     let n = name.trim();
     if n.is_empty() {
-        return Err(VaultError::Invalid(format!("{what} boş olamaz.")));
+        return Err(VaultError::Invalid(crate::i18n::tf("{} boş olamaz.", "{} cannot be empty.", what)));
     }
     if n.chars().count() > 80 {
-        return Err(VaultError::Invalid(format!("{what} en fazla 80 karakter olabilir.")));
+        return Err(VaultError::Invalid(crate::i18n::tf("{} en fazla 80 karakter olabilir.", "{} can be at most 80 characters.", what)));
     }
     Ok(n.to_string())
 }

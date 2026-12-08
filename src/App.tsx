@@ -17,6 +17,7 @@ import { SearchBar } from "./components/SearchBar";
 import { Settings } from "./components/Settings";
 import { Button, IconButton, Kbd } from "./components/ui";
 import { CredbarGlyph } from "./components/CredbarMark";
+import { dateLocale, t, useLocale } from "./i18n";
 
 function useTauriEvents() {
   useEffect(() => {
@@ -138,7 +139,7 @@ function ListView() {
             PROD
           </span>
         )}
-        <IconButton icon={SettingsIcon} label={`Ayarlar  ${MOD},`} onClick={() => setView({ name: "settings" })} />
+        <IconButton icon={SettingsIcon} label={`${t("common.settings")}  ${MOD},`} onClick={() => setView({ name: "settings" })} />
       </header>
       <EnvironmentTabs />
       <SearchBar ref={searchRef} />
@@ -147,15 +148,15 @@ function ListView() {
       </div>
       <footer className="flex h-11 shrink-0 items-center justify-between border-t border-line pr-3 pl-1.5">
         <Button variant="ghost" icon={Plus} className="text-accent-text hover:text-accent-text" onClick={() => setView({ name: "form" })}>
-          Yeni kayıt
+          {t("common.newEntry")}
         </Button>
         {items.length > 0 && (
           <div className="flex items-center gap-2.5 text-[11px] text-fg-3">
             <span className="flex items-center gap-1">
-              <Kbd>⏎</Kbd> kopyala
+              <Kbd>⏎</Kbd> {t("list.hintCopy")}
             </span>
             <span className="flex items-center gap-1">
-              <Kbd>{MOD}⏎</Kbd> kullanıcı
+              <Kbd>{MOD}⏎</Kbd> {t("list.hintUser")}
             </span>
           </div>
         )}
@@ -170,16 +171,16 @@ function NoProjects() {
     <>
       <header className="flex h-12 shrink-0 items-center justify-between px-4 pt-1">
         <span className="text-[13.5px] font-semibold tracking-[-0.01em]">Credbar</span>
-        <IconButton icon={SettingsIcon} label="Ayarlar" onClick={() => setView({ name: "settings" })} />
+        <IconButton icon={SettingsIcon} label={t("common.settings")} onClick={() => setView({ name: "settings" })} />
       </header>
       <div className="min-h-0 flex-1">
         <EmptyState
           icon={FolderPlus}
-          title="Henüz proje yok"
-          description="İlk projeni oluştur; test hesaplarını, API anahtarlarını ve token'ları ortam bazlı sakla."
+          title={t("app.noProjects")}
+          description={t("app.noProjectsDesc")}
         >
           <Button variant="primary" icon={Plus} onClick={openNewProjectDialog}>
-            İlk projeni oluştur
+            {t("app.createFirst")}
           </Button>
           <Button
             variant="ghost"
@@ -190,7 +191,7 @@ function NoProjects() {
               })
             }
           >
-            Dosyadan içe aktar
+            {t("app.importFromFile")}
           </Button>
         </EmptyState>
       </div>
@@ -201,12 +202,12 @@ function NoProjects() {
 function LoadError({ message }: { message: string }) {
   const load = useVault((s) => s.load);
   return (
-    <EmptyState icon={ShieldAlert} title="Vault açılamadı" description={message}>
+    <EmptyState icon={ShieldAlert} title={t("app.loadError")} description={message}>
       <div className="flex gap-2">
         <Button variant="primary" onClick={() => void load()}>
-          Tekrar dene
+          {t("common.retry")}
         </Button>
-        <Button onClick={() => void api.quitApp()}>Çık</Button>
+        <Button onClick={() => void api.quitApp()}>{t("common.quit")}</Button>
       </div>
     </EmptyState>
   );
@@ -238,7 +239,7 @@ function Panel() {
       {dragging && (
         <div className="anim-fade pointer-events-none absolute inset-2 z-50 flex flex-col items-center justify-center gap-2 rounded-[10px] border-2 border-dashed border-accent bg-[var(--overlay)] text-accent-text backdrop-blur-sm">
           <FileDown size={26} strokeWidth={1.8} />
-          <span className="text-[13px] font-semibold">Bırak, içe aktaralım</span>
+          <span className="text-[13px] font-semibold">{t("app.dropTitle")}</span>
           <span className="text-[11.5px] text-fg-2">.json · .csv · .env</span>
         </div>
       )}
@@ -259,8 +260,8 @@ function PreviewFrame({ children }: { children: React.ReactNode }) {
         <span className="flex size-6 items-center justify-center rounded-[5px] bg-black/10 dark:bg-white/15" title="Credbar">
           <CredbarGlyph size={17} />
         </span>
-        <span>{time.toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" })}</span>
-        <span className="tabular-nums">{time.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</span>
+        <span>{time.toLocaleDateString(dateLocale(), { weekday: "short", day: "numeric", month: "short" })}</span>
+        <span className="tabular-nums">{time.toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" })}</span>
       </div>
       <div className="flex flex-1 justify-center p-2 sm:justify-end sm:pr-[110px]">
         <div className="h-[540px] max-h-[calc(100vh-48px)] w-[380px] max-w-full">{children}</div>
@@ -271,6 +272,8 @@ function PreviewFrame({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const load = useVault((s) => s.load);
+  // Re-mount the panel when the language changes so every `t()` re-runs.
+  const locale = useLocale((s) => s.locale);
   useTauriEvents();
 
   useEffect(() => {
@@ -282,8 +285,8 @@ export default function App() {
   if (!isTauri)
     return (
       <PreviewFrame>
-        <Panel />
+        <Panel key={locale} />
       </PreviewFrame>
     );
-  return <Panel />;
+  return <Panel key={locale} />;
 }

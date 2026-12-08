@@ -70,17 +70,17 @@ pub struct ImportPreview {
 
 #[derive(Debug, thiserror::Error)]
 pub enum ImportError {
-    #[error("Dosya okunamadı: {0}")]
+    #[error("{}", crate::i18n::tf("Dosya okunamadı: {}", "Could not read the file: {}", .0))]
     Io(#[from] std::io::Error),
     #[error("Desteklenmeyen dosya türü. .json, .csv veya .env kullanın.")]
     UnsupportedFormat,
-    #[error("Geçersiz Credbar JSON dosyası.")]
+    #[error("{}", crate::i18n::t("Geçersiz Credbar JSON dosyası.", "Invalid Credbar JSON file."))]
     InvalidJson,
-    #[error("CSV dosyası okunamadı (satır {0}).")]
+    #[error("{}", crate::i18n::tf("CSV dosyası okunamadı (satır {}).", "Could not read the CSV file (line {}).", .0))]
     InvalidCsv(usize),
     #[error(".env içe aktarmak için hedef proje ve ortam seçin.")]
     MissingTarget,
-    #[error("Hedef proje veya ortam bulunamadı.")]
+    #[error("{}", crate::i18n::t("Hedef proje veya ortam bulunamadı.", "Target project or environment not found."))]
     TargetNotFound,
 }
 

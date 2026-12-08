@@ -121,15 +121,30 @@ fn with_platform_icon<R: Runtime>(builder: TrayIconBuilder<R>) -> tauri::Result<
     }
 }
 
-pub fn create_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
-    let settings = MenuItem::with_id(app, "settings", "Ayarlar…", true, Some("CmdOrCtrl+,"))?;
-    let about = MenuItem::with_id(app, "about", "Credbar Hakkında", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Çıkış", true, Some("CmdOrCtrl+Q"))?;
+const TRAY_ID: &str = "credbar-tray";
+
+/// Builds the tray menu in the active language.
+fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
+    use crate::i18n::t;
+    let settings = MenuItem::with_id(app, "settings", t("Ayarlar…", "Settings…"), true, Some("CmdOrCtrl+,"))?;
+    let about = MenuItem::with_id(app, "about", t("Credbar Hakkında", "About Credbar"), true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", t("Çıkış", "Quit Credbar"), true, Some("CmdOrCtrl+Q"))?;
     let sep = PredefinedMenuItem::separator(app)?;
-    let menu = Menu::with_items(app, &[&settings, &about, &sep, &quit])?;
+    Menu::with_items(app, &[&settings, &about, &sep, &quit])
+}
 
+/// Rebuilds the tray menu after the language changed.
+pub fn refresh_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    if let Some(tray) = app.tray_by_id(TRAY_ID) {
+        tray.set_menu(Some(build_menu(app)?))?;
+    }
+    Ok(())
+}
 
-    with_platform_icon(TrayIconBuilder::with_id("credbar-tray"))?
+pub fn create_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    let menu = build_menu(app)?;
+
+    with_platform_icon(TrayIconBuilder::with_id(TRAY_ID))?
         .tooltip("Credbar")
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -160,5 +175,5 @@ pub fn reveal_in_file_manager(path: &std::path::Path) -> Result<(), String> {
     let result = std::process::Command::new("xdg-open")
         .arg(path.parent().unwrap_or(path))
         .spawn();
-    result.map(|_| ()).map_err(|_| "Dosya yöneticisi açılamadı.".to_string())
+    result.map(|_| ()).map_err(|_| crate::i18n::t("Dosya yöneticisi açılamadı.", "Could not open the file manager.").to_string())
 }

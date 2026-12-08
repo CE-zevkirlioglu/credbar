@@ -4,17 +4,18 @@ import { api } from "../lib/commands";
 import { PROJECT_COLORS } from "../lib/format";
 import { useCurrentProject, useVault } from "../store/vaultStore";
 import { Menu, useMenu, type MenuEntry } from "./ui";
+import { t } from "../i18n";
 
 export function openNewProjectDialog() {
   const s = useVault.getState();
   const color = PROJECT_COLORS[(s.summary?.projects.length ?? 0) % PROJECT_COLORS.length] ?? PROJECT_COLORS[0]!;
   s.openDialog({
     kind: "prompt",
-    title: "Yeni proje",
-    description: "Projeye otomatik olarak boş bir Dev ortamı eklenir.",
-    confirmLabel: "Oluştur",
+    title: t("project.new"),
+    description: t("project.newDesc"),
+    confirmLabel: t("common.create"),
     initial: "",
-    placeholder: "Örn. Atlas Checkout",
+    placeholder: t("project.placeholder"),
     color,
     onSubmit: (name, { color: c }) => s.createProject(name, c ?? color),
   });
@@ -33,15 +34,15 @@ export function ProjectSelector() {
     const s = useVault.getState();
     s.openDialog({
       kind: "prompt",
-      title: "Projeyi düzenle",
-      confirmLabel: "Kaydet",
+      title: t("project.edit"),
+      confirmLabel: t("common.save"),
       initial: project.name,
       color: project.color,
       onSubmit: async (name, { color }) => {
         await s.run(async () => {
           if (name !== project.name) await api.renameProject(project.id, name);
           if (color && color !== project.color) await api.setProjectColor(project.id, color);
-        }, "Proje güncellendi");
+        }, t("project.updated"));
         await s.refresh();
       },
     });
@@ -52,13 +53,13 @@ export function ProjectSelector() {
     const count = project.environments.reduce((n, e) => n + e.entries.length, 0);
     s.openDialog({
       kind: "confirm",
-      title: `“${project.name}” silinsin mi?`,
-      description: `Projedeki ${project.environments.length} ortam ve ${count} kayıt kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
-      confirmLabel: "Projeyi sil",
+      title: t("project.deleteTitle", { name: project.name }),
+      description: t("project.deleteDesc", { envs: project.environments.length, entries: count }),
+      confirmLabel: t("project.delete"),
       danger: true,
       typeToConfirm: project.name,
       onConfirm: async () => {
-        await s.run(() => api.deleteProject(project.id), "Proje silindi");
+        await s.run(() => api.deleteProject(project.id), t("project.deleted"));
         await s.refresh();
       },
     });
@@ -73,9 +74,9 @@ export function ProjectSelector() {
       onSelect: () => selectProject(p.id),
     })),
     "separator",
-    { label: "Yeni proje", icon: FolderPlus, onSelect: openNewProjectDialog },
-    { label: "Projeyi düzenle", icon: Pencil, onSelect: editProject },
-    { label: "Projeyi sil", icon: Trash2, danger: true, onSelect: deleteProject },
+    { label: t("project.new"), icon: FolderPlus, onSelect: openNewProjectDialog },
+    { label: t("project.edit"), icon: Pencil, onSelect: editProject },
+    { label: t("project.delete"), icon: Trash2, danger: true, onSelect: deleteProject },
   ];
 
   return (

@@ -36,7 +36,7 @@ fn is_candidate(path: &Path) -> bool {
 /// (Re)starts watching `folder`, or stops watching when `None`.
 pub fn watch<R: Runtime>(app: &AppHandle<R>, folder: Option<&str>) -> Result<(), String> {
     let state = app.state::<WatcherState>();
-    let mut slot = state.watcher.lock().map_err(|_| "İzleyici kilitlenemedi.".to_string())?;
+    let mut slot = state.watcher.lock().map_err(|_| crate::i18n::t("İzleyici kilitlenemedi.", "Could not lock the folder watcher.").to_string())?;
     *slot = None; // drops (and stops) any previous watcher
 
     let Some(folder) = folder.filter(|f| !f.trim().is_empty()) else {
@@ -44,7 +44,7 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>, folder: Option<&str>) -> Result<(),
     };
     let folder = PathBuf::from(folder);
     if !folder.is_dir() {
-        return Err("İçe aktarma klasörü bulunamadı.".into());
+        return Err(crate::i18n::t("İçe aktarma klasörü bulunamadı.", "Import folder not found.").into());
     }
 
     let handle = app.clone();
@@ -81,11 +81,11 @@ pub fn watch<R: Runtime>(app: &AppHandle<R>, folder: Option<&str>) -> Result<(),
             let _ = handle.emit(EVENT_FILE_DETECTED, payload);
         }
     })
-    .map_err(|_| "Klasör izleyici başlatılamadı.".to_string())?;
+    .map_err(|_| crate::i18n::t("Klasör izleyici başlatılamadı.", "Could not start the folder watcher.").to_string())?;
 
     watcher
         .watch(&folder, RecursiveMode::NonRecursive)
-        .map_err(|_| "Klasör izlenemiyor.".to_string())?;
+        .map_err(|_| crate::i18n::t("Klasör izlenemiyor.", "Could not watch the folder.").to_string())?;
     *slot = Some(watcher);
     Ok(())
 }

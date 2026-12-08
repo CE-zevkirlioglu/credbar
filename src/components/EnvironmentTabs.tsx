@@ -5,6 +5,7 @@ import { ENV_META, MOD } from "../lib/format";
 import type { EnvironmentSummary } from "../lib/types";
 import { useCurrentProject, useVault } from "../store/vaultStore";
 import { cx, IconButton, Menu, useMenu } from "./ui";
+import { t } from "../i18n";
 
 export function EnvironmentTabs() {
   const project = useCurrentProject();
@@ -21,11 +22,11 @@ export function EnvironmentTabs() {
     const next = project.environments.some((e) => e.kind === "staging") ? (project.environments.some((e) => e.kind === "prod") ? "custom" : "prod") : "staging";
     s.openDialog({
       kind: "prompt",
-      title: "Yeni ortam",
-      description: `“${project.name}” projesine bir ortam ekle.`,
-      confirmLabel: "Ekle",
-      initial: next === "custom" ? "" : ENV_META[next].label,
-      placeholder: "Örn. QA",
+      title: t("env.new"),
+      description: t("env.newDesc", { project: project.name }),
+      confirmLabel: t("common.add"),
+      initial: next === "custom" ? "" : t(`env.${next}`),
+      placeholder: t("env.placeholder"),
       envKind: next,
       onSubmit: async (name, { envKind }) => {
         const env = await s.run(() => api.createEnvironment(project.id, name, envKind ?? "custom"));
@@ -41,12 +42,12 @@ export function EnvironmentTabs() {
     const s = useVault.getState();
     s.openDialog({
       kind: "prompt",
-      title: "Ortamı düzenle",
-      confirmLabel: "Kaydet",
+      title: t("env.edit"),
+      confirmLabel: t("common.save"),
       initial: env.name,
       envKind: env.kind,
       onSubmit: async (name, { envKind }) => {
-        await s.run(() => api.renameEnvironment(env.id, name, envKind), "Ortam güncellendi");
+        await s.run(() => api.renameEnvironment(env.id, name, envKind), t("env.updated"));
         await s.refresh();
       },
     });
@@ -56,14 +57,14 @@ export function EnvironmentTabs() {
     const s = useVault.getState();
     s.openDialog({
       kind: "confirm",
-      title: `“${env.name}” ortamı silinsin mi?`,
+      title: t("env.deleteTitle", { name: env.name }),
       description: env.entries.length
-        ? `Bu ortamdaki ${env.entries.length} kayıt da silinecek. Bu işlem geri alınamaz.`
-        : "Bu ortam boş. Silindikten sonra geri alınamaz.",
-      confirmLabel: "Ortamı sil",
+        ? t("env.deleteDescEntries", { n: env.entries.length })
+        : t("env.deleteDescEmpty"),
+      confirmLabel: t("env.delete"),
       danger: true,
       onConfirm: async () => {
-        await s.run(() => api.deleteEnvironment(env.id), "Ortam silindi");
+        await s.run(() => api.deleteEnvironment(env.id), t("env.deleted"));
         await s.refresh();
       },
     });
@@ -71,7 +72,7 @@ export function EnvironmentTabs() {
 
   return (
     <div className="flex items-center gap-1 px-3 pb-2">
-      <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" role="tablist" aria-label="Ortamlar">
+      <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" role="tablist" aria-label={t("env.tabs")}>
         {project.environments.map((env, i) => {
           const active = env.id === envId;
           const meta = ENV_META[env.kind];
@@ -106,16 +107,16 @@ export function EnvironmentTabs() {
           );
         })}
       </div>
-      <IconButton icon={Plus} label="Yeni ortam" size="sm" onClick={addEnv} />
+      <IconButton icon={Plus} label={t("env.new")} size="sm" onClick={addEnv} />
       {menu.anchor && menuEnv && (
         <Menu
           anchor={menu.anchor}
           onClose={menu.close}
           width={190}
           items={[
-            { label: "Düzenle", icon: Pencil, onSelect: () => editEnv(menuEnv) },
+            { label: t("common.edit"), icon: Pencil, onSelect: () => editEnv(menuEnv) },
             {
-              label: "Sil",
+              label: t("common.delete"),
               icon: Trash2,
               danger: true,
               disabled: project.environments.length <= 1,

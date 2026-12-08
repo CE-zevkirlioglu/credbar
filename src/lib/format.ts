@@ -1,21 +1,15 @@
 import type { EnvKind } from "./types";
 
-export const ENV_META: Record<EnvKind, { label: string; dot: string; text: string; soft: string }> = {
-  dev: { label: "Dev", dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400", soft: "bg-emerald-500/12" },
-  staging: { label: "Staging", dot: "bg-amber-500", text: "text-amber-600 dark:text-amber-400", soft: "bg-amber-500/14" },
-  prod: { label: "Prod", dot: "bg-red-500", text: "text-red-600 dark:text-red-400", soft: "bg-red-500/12" },
-  custom: { label: "Özel", dot: "bg-slate-400", text: "text-slate-600 dark:text-slate-300", soft: "bg-slate-500/12" },
+export const ENV_META: Record<EnvKind, { dot: string; text: string; soft: string }> = {
+  dev: { dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400", soft: "bg-emerald-500/12" },
+  staging: { dot: "bg-amber-500", text: "text-amber-600 dark:text-amber-400", soft: "bg-amber-500/14" },
+  prod: { dot: "bg-red-500", text: "text-red-600 dark:text-red-400", soft: "bg-red-500/12" },
+  custom: { dot: "bg-slate-400", text: "text-slate-600 dark:text-slate-300", soft: "bg-slate-500/12" },
 };
 
 export const PROJECT_COLORS = ["#6366F1", "#0EA5E9", "#10B981", "#F59E0B", "#EF4444", "#EC4899", "#8B5CF6", "#64748B"];
 
-export const CLIPBOARD_OPTIONS = [
-  { value: 15, label: "15 sn" },
-  { value: 30, label: "30 sn" },
-  { value: 60, label: "60 sn" },
-  { value: 120, label: "120 sn" },
-  { value: 0, label: "Kapalı" },
-];
+export const CLIPBOARD_SECONDS = [15, 30, 60, 120, 0] as const;
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 

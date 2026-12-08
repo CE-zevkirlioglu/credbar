@@ -9,7 +9,7 @@ const clipboard = () => (globalThis as unknown as { __clipboard: string[] }).__c
 
 async function renderApp() {
   render(<App />);
-  await screen.findByText("Admin kullanıcı");
+  await screen.findByText("Admin user");
 }
 
 describe("Credbar UI (mock backend)", () => {
@@ -37,7 +37,7 @@ describe("Credbar UI (mock backend)", () => {
     await renderApp();
     const search = screen.getByRole("textbox");
     fireEvent.change(search, { target: { value: "stripe" } });
-    await waitFor(() => expect(screen.queryByText("Admin kullanıcı")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Admin user")).not.toBeInTheDocument());
     await act(async () => {
       fireEvent.keyDown(window, { key: "Enter" });
     });
@@ -49,10 +49,32 @@ describe("Credbar UI (mock backend)", () => {
     await act(async () => {
       fireEvent.keyDown(window, { key: ",", metaKey: true, ctrlKey: true });
     });
-    expect(await screen.findByText("Ayarlar")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Settings" })).toBeInTheDocument();
     await act(async () => {
       fireEvent.keyDown(window, { key: "Escape" });
     });
-    await screen.findByText("Admin kullanıcı");
+    await screen.findByText("Admin user");
+  });
+
+  it("switches the whole UI between English and Turkish", async () => {
+    await renderApp();
+    expect(screen.getByPlaceholderText("Search all environments…")).toBeInTheDocument();
+    await act(async () => {
+      await useVault.getState().updateSettings({ language: "tr" });
+    });
+    expect(await screen.findByPlaceholderText("Tüm ortamlarda ara…")).toBeInTheDocument();
+    expect(screen.getByText("Yeni kayıt")).toBeInTheDocument();
+    await act(async () => {
+      await useVault.getState().updateSettings({ language: "en" });
+    });
+    expect(await screen.findByText("New entry")).toBeInTheDocument();
+  });
+
+  it("shows the developer and a red quit button in About", async () => {
+    await renderApp();
+    await act(async () => useVault.getState().setView({ name: "settings", section: "about" }));
+    expect(await screen.findByText("Coşkun Emre Zevkirlioğlu")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /cezevkirlioglu\.com/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Quit" }).className).toContain("bg-danger");
   });
 });

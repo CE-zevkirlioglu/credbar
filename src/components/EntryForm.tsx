@@ -5,6 +5,7 @@ import { ENV_META, MOD } from "../lib/format";
 import type { EntryInput, EntryType, FieldName } from "../lib/types";
 import { useCurrentProject, useVault } from "../store/vaultStore";
 import { Button, cx, IconButton, inputClass, Kbd, Menu, Segmented, Switch, useMenu } from "./ui";
+import { t } from "../i18n";
 
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
   return (
@@ -65,7 +66,7 @@ function SecretInput({
       )}
       <div className={cx("absolute right-1 flex items-center", multiline ? "top-1" : "top-1/2 -translate-y-1/2")}>
         {extra}
-        <IconButton icon={masked ? Eye : EyeOff} label={masked ? "Göster" : "Gizle"} size="sm" onClick={() => setMasked(!masked)} />
+        <IconButton icon={masked ? Eye : EyeOff} label={masked ? t("common.show") : t("common.hide")} size="sm" onClick={() => setMasked(!masked)} />
       </div>
     </div>
   );
@@ -140,7 +141,7 @@ export function EntryForm({ entryId, initialType }: { entryId?: string; initialT
   const submit = async () => {
     if (!env || saving) return;
     if (!label.trim()) {
-      showToast("Kayıt adı boş olamaz.", "error");
+      showToast(t("form.nameRequired"), "error");
       labelRef.current?.focus();
       return;
     }
@@ -182,8 +183,8 @@ export function EntryForm({ entryId, initialType }: { entryId?: string; initialT
   return (
     <div className="anim-slide flex h-full flex-col">
       <header className="flex h-11 shrink-0 items-center gap-1 border-b border-line px-2">
-        <IconButton icon={ChevronLeft} label="Geri" onClick={() => setView({ name: "list" })} />
-        <h2 className="flex-1 text-[13.5px] font-semibold">{entryId ? "Kaydı düzenle" : "Yeni kayıt"}</h2>
+        <IconButton icon={ChevronLeft} label={t("common.back")} onClick={() => setView({ name: "list" })} />
+        <h2 className="flex-1 text-[13.5px] font-semibold">{entryId ? t("form.edit") : t("common.newEntry")}</h2>
         {env && (
           <button
             type="button"
@@ -203,18 +204,18 @@ export function EntryForm({ entryId, initialType }: { entryId?: string; initialT
           value={type}
           onChange={setType}
           options={[
-            { value: "account", label: "Hesap", icon: User },
-            { value: "secret", label: "Secret", icon: KeyRound },
-            { value: "note", label: "Not", icon: StickyNote },
+            { value: "account", label: t("type.account"), icon: User },
+            { value: "secret", label: t("type.secret"), icon: KeyRound },
+            { value: "note", label: t("type.note"), icon: StickyNote },
           ]}
         />
 
-        <Field label="Ad">
+        <Field label={t("form.name")}>
           <input
             ref={labelRef}
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            placeholder={type === "account" ? "Örn. Admin kullanıcı" : type === "secret" ? "Örn. Stripe test key" : "Örn. Test kartı bilgisi"}
+            placeholder={t(`form.namePlaceholder.${type}`)}
             className={cx(inputClass, "h-8")}
             maxLength={120}
           />
@@ -222,7 +223,7 @@ export function EntryForm({ entryId, initialType }: { entryId?: string; initialT
 
         {type === "account" && (
           <>
-            <Field label="Kullanıcı adı / e-posta">
+            <Field label={t("form.username")}>
               <input
                 value={fields.username ?? ""}
                 onChange={(e) => setField("username", e.target.value)}
@@ -232,18 +233,18 @@ export function EntryForm({ entryId, initialType }: { entryId?: string; initialT
                 className={cx(inputClass, "h-8 font-mono text-[12.5px]")}
               />
             </Field>
-            <Field label="Şifre" hint="16 karakter üret">
+            <Field label={t("form.password")} hint={t("form.passwordHint")}>
               <SecretInput
                 value={fields.password ?? ""}
                 onChange={(v) => setField("password", v)}
                 masked={masked.password ?? true}
                 setMasked={(m) => setMasked((s) => ({ ...s, password: m }))}
                 placeholder="••••••••"
-                extra={<IconButton icon={Dices} label="Rastgele şifre üret" size="sm" onClick={() => void generate()} />}
+                extra={<IconButton icon={Dices} label={t("form.generate")} size="sm" onClick={() => void generate()} />}
               />
             </Field>
             <div className="grid grid-cols-[1fr_1.6fr] gap-2.5">
-              <Field label="Rol">
+              <Field label={t("form.role")}>
                 <input value={fields.role ?? ""} onChange={(e) => setField("role", e.target.value)} placeholder="admin" className={cx(inputClass, "h-8")} />
               </Field>
               <Field label="URL">
@@ -260,7 +261,7 @@ export function EntryForm({ entryId, initialType }: { entryId?: string; initialT
         )}
 
         {type === "secret" && (
-          <Field label="Değer" hint="API key, token, DSN…">
+          <Field label={t("form.value")} hint="API key, token, DSN…">
             <SecretInput
               multiline
               rows={3}
@@ -274,7 +275,7 @@ export function EntryForm({ entryId, initialType }: { entryId?: string; initialT
         )}
 
         {type === "note" && (
-          <Field label="Metin" hint="Gizli tutulur">
+          <Field label={t("form.text")} hint={t("form.textHint")}>
             <SecretInput
               multiline
               rows={5}
@@ -287,31 +288,31 @@ export function EntryForm({ entryId, initialType }: { entryId?: string; initialT
           </Field>
         )}
 
-        <Field label="Etiketler" hint="virgülle ayır">
+        <Field label={t("form.tags")} hint={t("form.tagsHint")}>
           <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="admin, payment" className={cx(inputClass, "h-8")} />
         </Field>
 
-        <Field label="Notlar" hint="aranabilir, gizli değil">
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={cx(inputClass, "resize-none py-1.5")} placeholder="Opsiyonel açıklama" />
+        <Field label={t("form.notes")} hint={t("form.notesHint")}>
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={cx(inputClass, "resize-none py-1.5")} placeholder={t("form.notesPlaceholder")} />
         </Field>
 
         <div className="flex items-center justify-between rounded-lg bg-raised px-3 py-2 shadow-[inset_0_0_0_0.5px_var(--line)]">
           <span className="flex items-center gap-2 text-[12.5px] text-fg">
             <Pin size={13} className="rotate-45 text-fg-2" />
-            Listenin en üstüne sabitle
+            {t("form.pinTop")}
           </span>
-          <Switch checked={pinned} onChange={setPinned} label="Sabitle" />
+          <Switch checked={pinned} onChange={setPinned} label={t("row.pin")} />
         </div>
       </div>
 
       <footer className="flex h-12 shrink-0 items-center justify-between gap-2 border-t border-line px-3">
         <span className="flex items-center gap-1 text-[11px] text-fg-3">
-          <Kbd>{MOD}S</Kbd> kaydet
+          <Kbd>{MOD}S</Kbd> {t("form.saveHint")}
         </span>
         <div className="flex gap-2">
-          <Button onClick={() => setView({ name: "list" })}>Vazgeç</Button>
+          <Button onClick={() => setView({ name: "list" })}>{t("common.cancel")}</Button>
           <Button variant="primary" onClick={() => void submit()} disabled={saving || loading}>
-            {entryId ? "Kaydet" : "Ekle"}
+            {entryId ? t("common.save") : t("common.add")}
           </Button>
         </div>
       </footer>

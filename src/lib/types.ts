@@ -17,6 +17,8 @@ export interface Settings {
   maskValues: boolean;
   lastProjectId: string | null;
   lastEnvironmentId: string | null;
+  /** "auto" follows the system language. */
+  language: "auto" | "tr" | "en";
 }
 
 /** Full entry, only returned by `get_entry_for_edit`. */
@@ -70,6 +72,8 @@ export interface VaultSummary {
   projects: ProjectSummary[];
   settings: Settings;
   vaultPath: string;
+  /** Resolved UI language. */
+  locale: "tr" | "en";
 }
 
 export interface EntryInput {

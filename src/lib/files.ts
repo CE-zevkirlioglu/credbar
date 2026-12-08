@@ -3,6 +3,7 @@
 
 import { api, isTauri } from "./commands";
 import type { ExportFormat } from "./types";
+import { t } from "../i18n";
 
 async function keepOpen<T>(fn: () => Promise<T>): Promise<T> {
   await api.setKeepOpen(true);
@@ -19,7 +20,7 @@ export async function pickImportFile(): Promise<string | null> {
   const { open } = await import("@tauri-apps/plugin-dialog");
   return keepOpen(async () => {
     const r = await open({
-      title: "İçe aktarılacak dosyayı seç",
+      title: t("import.pickFile"),
       multiple: false,
       directory: false,
       filters: [{ name: "Credbar / CSV / .env", extensions: ["json", "csv", "env"] }],
@@ -32,7 +33,7 @@ export async function pickFolder(): Promise<string | null> {
   if (!isTauri) return "/Users/demo/Credbar Import";
   const { open } = await import("@tauri-apps/plugin-dialog");
   return keepOpen(async () => {
-    const r = await open({ title: "İçe aktarma klasörünü seç", directory: true, multiple: false });
+    const r = await open({ title: t("import.pickFolder"), directory: true, multiple: false });
     return typeof r === "string" ? r : null;
   });
 }
@@ -44,7 +45,7 @@ export async function pickExportPath(format: ExportFormat): Promise<string | nul
   const { save } = await import("@tauri-apps/plugin-dialog");
   return keepOpen(() =>
     save({
-      title: "Dışa aktar",
+      title: t("export.title"),
       defaultPath,
       filters: [format === "json" ? { name: "Credbar JSON", extensions: ["json"] } : { name: "CSV", extensions: ["csv"] }],
     }),

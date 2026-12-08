@@ -23,15 +23,15 @@ pub type VaultKey = Zeroizing<[u8; KEY_LEN]>;
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum CryptoError {
-    #[error("Bu dosya bir Credbar vault dosyası değil.")]
+    #[error("{}", crate::i18n::t("Bu dosya bir Credbar vault dosyası değil.", "This is not a Credbar vault file."))]
     BadMagic,
-    #[error("Vault dosyası daha yeni bir Credbar sürümüyle oluşturulmuş (format {0}).")]
+    #[error("{}", crate::i18n::tf("Vault dosyası daha yeni bir Credbar sürümüyle oluşturulmuş (format {}).", "The vault was created by a newer Credbar version (format {}).", .0))]
     UnsupportedVersion(u8),
-    #[error("Vault dosyası eksik veya bozuk.")]
+    #[error("{}", crate::i18n::t("Vault dosyası eksik veya bozuk.", "The vault file is truncated or corrupted."))]
     Truncated,
-    #[error("Vault çözülemedi: anahtar yanlış ya da dosya bozulmuş.")]
+    #[error("{}", crate::i18n::t("Vault çözülemedi: anahtar yanlış ya da dosya bozulmuş.", "Could not decrypt the vault: wrong key or corrupted file."))]
     DecryptFailed,
-    #[error("Şifreleme başarısız oldu.")]
+    #[error("{}", crate::i18n::t("Şifreleme başarısız oldu.", "Encryption failed."))]
     EncryptFailed,
 }
 

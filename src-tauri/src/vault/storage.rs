@@ -16,11 +16,11 @@ pub const FILE_NAME: &str = "vault.credbar";
 
 #[derive(Debug, thiserror::Error)]
 pub enum StorageError {
-    #[error("Vault dosyası okunamadı/yazılamadı: {0}")]
+    #[error("{}", crate::i18n::tf("Vault dosyası okunamadı/yazılamadı: {}", "Could not read/write the vault file: {}", .0))]
     Io(#[from] std::io::Error),
     #[error("{0}")]
     Crypto(#[from] CryptoError),
-    #[error("Vault verisi okunamadı (geçersiz yapı).")]
+    #[error("{}", crate::i18n::t("Vault verisi okunamadı (geçersiz yapı).", "Could not read the vault data (invalid structure)."))]
     Parse,
 }
 

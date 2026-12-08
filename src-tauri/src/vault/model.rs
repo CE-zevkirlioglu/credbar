@@ -216,7 +216,7 @@ impl Entry {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     /// 0 disables automatic clipboard clearing.
     pub clipboard_clear_seconds: u32,
@@ -226,6 +226,8 @@ pub struct Settings {
     pub mask_values: bool,
     pub last_project_id: Option<String>,
     pub last_environment_id: Option<String>,
+    /// "auto" (follow the system), "tr" or "en".
+    pub language: String,
 }
 
 impl Default for Settings {
@@ -238,6 +240,7 @@ impl Default for Settings {
             mask_values: true,
             last_project_id: None,
             last_environment_id: None,
+            language: "auto".into(),
         }
     }
 }
@@ -252,6 +255,8 @@ pub struct VaultSummary {
     pub projects: Vec<ProjectSummary>,
     pub settings: Settings,
     pub vault_path: String,
+    /// Resolved UI language ("tr" or "en").
+    pub locale: String,
 }
 
 #[derive(Debug, Clone, Serialize)]

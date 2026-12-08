@@ -5,6 +5,7 @@
 import type { Backend } from "./commands";
 import type { Entry, EntrySummary, EnvKind, Settings, SensitiveField } from "./types";
 import { SENSITIVE_FIELDS } from "./types";
+import { detectLocale, resolveLocale } from "../i18n";
 
 interface MEnv {
   id: string;
@@ -40,6 +41,8 @@ function entry(type: Entry["type"], label: string, fields: Entry["fields"], extr
 }
 
 function seed(): MProject[] {
+  const tr = detectLocale() === "tr";
+  const L = (trText: string, enText: string) => (tr ? trText : enText);
   return [
     {
       id: uid(),
@@ -51,7 +54,7 @@ function seed(): MProject[] {
           name: "Dev",
           kind: "dev",
           entries: [
-            entry("account", "Admin kullanıcı", { username: "admin@atlas.test", password: "Dev-Admin-2026!", role: "admin", url: "http://localhost:3000/login" }, { tags: ["admin"] }),
+            entry("account", L("Admin kullanıcı", "Admin user"), { username: "admin@atlas.test", password: "Dev-Admin-2026!", role: "admin", url: "http://localhost:3000/login" }, { tags: ["admin"] }),
             entry("secret", "Stripe test key", { value: "sk_test_51NxAtlasDevKey0123456789abcdef" }, { pinned: true, tags: ["payment"] }),
           ],
         },
@@ -61,11 +64,11 @@ function seed(): MProject[] {
           kind: "staging",
           entries: [
             entry("secret", "Stripe test key", { value: "sk_test_51NxAtlasStagingKey9876543210zyx" }, { pinned: true, tags: ["payment"], lastCopiedAt: ago(30) }),
-            entry("account", "Admin kullanıcı", { username: "admin@test.com", password: "S3cret!Staging", role: "admin", url: "https://staging.atlas.test/login" }, { tags: ["admin"], lastCopiedAt: ago(4) }),
-            entry("account", "Normal kullanıcı", { username: "user@test.com", password: "User-Pass-42", role: "customer" }, { lastCopiedAt: ago(90) }),
-            entry("account", "Satıcı hesabı", { username: "merchant@test.com", password: "Merch@nt-77", role: "merchant" }),
+            entry("account", L("Admin kullanıcı", "Admin user"), { username: "admin@test.com", password: "S3cret!Staging", role: "admin", url: "https://staging.atlas.test/login" }, { tags: ["admin"], lastCopiedAt: ago(4) }),
+            entry("account", L("Normal kullanıcı", "Regular user"), { username: "user@test.com", password: "User-Pass-42", role: "customer" }, { lastCopiedAt: ago(90) }),
+            entry("account", L("Satıcı hesabı", "Merchant account"), { username: "merchant@test.com", password: "Merch@nt-77", role: "merchant" }),
             entry("secret", "GitHub deploy token", { value: "ghp_AtlasStagingDeployToken1234567890" }, { tags: ["ci"] }),
-            entry("note", "Test kartı bilgisi", { text: "4242 4242 4242 4242\n12/34 · CVC 123" }, { tags: ["payment"] }),
+            entry("note", L("Test kartı bilgisi", "Test card details"), { text: "4242 4242 4242 4242\n12/34 · CVC 123" }, { tags: ["payment"] }),
           ],
         },
         {
@@ -73,7 +76,7 @@ function seed(): MProject[] {
           name: "Prod",
           kind: "prod",
           entries: [
-            entry("account", "Smoke test hesabı", { username: "smoke@atlas.app", password: "Pr0d-Smoke-!x9", role: "readonly", url: "https://atlas.app/login" }, { notes: "Sadece okuma yetkisi var." }),
+            entry("account", L("Smoke test hesabı", "Smoke test account"), { username: "smoke@atlas.app", password: "Pr0d-Smoke-!x9", role: "readonly", url: "https://atlas.app/login" }, { notes: L("Sadece okuma yetkisi var.", "Read-only access.") }),
             entry("secret", "Sentry DSN", { value: "https://f00dfeed@o1234.ingest.sentry.io/42" }),
           ],
         },
@@ -129,6 +132,7 @@ export function createMockBackend(): Backend {
     maskValues: true,
     lastProjectId: projects[0]?.id ?? null,
     lastEnvironmentId: projects[0]?.environments[1]?.id ?? null,
+    language: "auto",
   };
 
   const findEnv = (id: string) => {
@@ -168,6 +172,7 @@ export function createMockBackend(): Backend {
         })),
         settings: { ...settings },
         vaultPath: "~/Library/Application Support/com.credbar.app/vault.credbar",
+        locale: resolveLocale(settings.language),
       };
     },
     async createProject(name, color) {
@@ -307,5 +312,11 @@ export function createMockBackend(): Backend {
     async hidePanel() {},
     async setKeepOpen() {},
     async quitApp() {},
+    async getLocale() {
+      return resolveLocale(settings.language);
+    },
+    async openDeveloperSite() {
+      window.open("https://cezevkirlioglu.com", "_blank", "noopener");
+    },
   };
 }

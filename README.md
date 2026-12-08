@@ -1,168 +1,175 @@
 <div align="center">
 
-<img src="docs/assets/icon.png" width="112" alt="Credbar ikonu" />
+<p align="right"><b>🇬🇧 English</b> · <a href="README.tr.md">🇹🇷 Türkçe</a></p>
+
+<img src="docs/assets/icon.png" width="112" alt="Credbar icon" />
 
 # Credbar
 
-**Test hesapların, şifrelerin ve API key'lerin menü çubuğunda.<br/>Proje → ortam bazında, şifreli, tek tıkla kopyala.**
-
-<sub>Project-scoped test credentials in your menu bar: encrypted, local-first, one keystroke away.</sub>
+**Your test accounts, passwords and API keys, right in the menu bar.<br/>Organised by project → environment, encrypted, one click to copy.**
 
 <br/>
 
-[![macOS](https://img.shields.io/badge/macOS-11%2B-000000?style=for-the-badge&logo=apple&logoColor=white)](#-i̇ndir)
-[![Windows](https://img.shields.io/badge/Windows-10%2B-0078D4?style=for-the-badge&logo=windows&logoColor=white)](#-i̇ndir)
+[![macOS](https://img.shields.io/badge/macOS-11%2B-000000?style=for-the-badge&logo=apple&logoColor=white)](#-download)
+[![Windows](https://img.shields.io/badge/Windows-10%2B-0078D4?style=for-the-badge&logo=windows&logoColor=white)](#-download)
 [![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?style=for-the-badge&logo=tauri&logoColor=white)](https://tauri.app)
 [![Rust](https://img.shields.io/badge/Rust-stable-CE422B?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
 
-[![AES-256-GCM](https://img.shields.io/badge/şifreleme-AES--256--GCM-5B5BF0?style=flat-square&logo=letsencrypt&logoColor=white)](#%EF%B8%8F-güvenlik-modeli)
-[![Local-first](https://img.shields.io/badge/ağ_isteği-sıfır-10B981?style=flat-square)](#%EF%B8%8F-güvenlik-modeli)
-[![Testler](https://img.shields.io/badge/testler-50_geçiyor-22C55E?style=flat-square&logo=vitest&logoColor=white)](#-testler)
-[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-F59E0B?style=flat-square)](LICENSE)
+[![AES-256-GCM](https://img.shields.io/badge/encryption-AES--256--GCM-5B5BF0?style=flat-square&logo=letsencrypt&logoColor=white)](#%EF%B8%8F-security-model)
+[![Local-first](https://img.shields.io/badge/network_requests-zero-10B981?style=flat-square)](#%EF%B8%8F-security-model)
+[![Tests](https://img.shields.io/badge/tests-59_passing-22C55E?style=flat-square&logo=vitest&logoColor=white)](#-tests)
+[![Languages](https://img.shields.io/badge/languages-EN_·_TR-EC4899?style=flat-square)](#-features)
+[![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](LICENSE)
 
 <br/>
 
-<img src="docs/assets/screenshot-light.png" width="420" alt="Credbar açık tema" />&nbsp;&nbsp;<img src="docs/assets/screenshot-dark.png" width="420" alt="Credbar koyu tema" />
+<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.0_aarch64.dmg"><img src="https://img.shields.io/badge/Download_for_macOS-.dmg-111111?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" height="40" /></a>
+&nbsp;
+<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.0_x64-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="40" /></a>
+
+<br/><br/>
+
+<img src="docs/assets/screenshot-light.png" width="420" alt="Credbar light theme" />&nbsp;&nbsp;<img src="docs/assets/screenshot-dark.png" width="420" alt="Credbar dark theme" />
 
 </div>
 
 ---
 
-## 🤔 Neden Credbar?
+## 🤔 Why Credbar?
 
-Test kullanıcıları not dosyalarında, Slack mesajlarında, `.txt`'lerde dağınık durur. *"Staging'deki satıcı hesabının şifresi neydi?"* sorusu günde onlarca kez sorulur.
+Test users end up scattered across note files, Slack messages and `.txt` files. *"What was the password for the merchant account on staging?"* gets asked dozens of times a day.
 
-Credbar hepsini **proje → ortam** düzeninde tek bir şifreli kasada toplar ve menü çubuğuna yerleştirir:
+Credbar keeps them all in one encrypted vault, organised by **project → environment**, and puts it in your menu bar:
 
 <div align="center">
 
-**`⌥⌘P`** &nbsp;→&nbsp; yaz &nbsp;→&nbsp; **`⏎`** &nbsp;→&nbsp; ✅ kopyalandı, 30 sn sonra panodan silinir
+**`⌥⌘P`** &nbsp;→&nbsp; type &nbsp;→&nbsp; **`⏎`** &nbsp;→&nbsp; ✅ copied, wiped from the clipboard 30 s later
 
 </div>
 
-## ✨ Özellikler
+## ✨ Features
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 🔐 Gerçekten şifreli
-Kasa diskte her zaman **AES-256-GCM** ile şifreli durur. Anahtar macOS **Anahtar Zinciri**'nde veya Windows **Kimlik Bilgisi Yöneticisi**'nde tutulur; düz metin hiçbir yere yazılmaz.
+### 🔐 Actually encrypted
+The vault is always encrypted on disk with **AES-256-GCM**. The key lives in the macOS **Keychain** or Windows **Credential Manager**; nothing is ever written in plain text.
 
 </td>
 <td width="50%" valign="top">
 
-### ⚡ Klavyeyle 2 saniye
-Global kısayol, bulanık arama (Türkçe karakter duyarlı), ok tuşları, `⏎` ile kopyala. Fareye hiç dokunmadan çalışır.
+### ⚡ Two seconds, keyboard only
+Global shortcut, fuzzy search, arrow keys, `⏎` to copy. You never have to touch the mouse.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### 🗂️ Proje → Ortam
-Her proje için 🟢 **Dev**, 🟡 **Staging**, 🔴 **Prod** ve özel ortamlar. Prod sekmesi kırmızı bir uyarı şeridiyle hemen fark edilir.
+### 🗂️ Project → Environment
+🟢 **Dev**, 🟡 **Staging**, 🔴 **Prod** and custom environments for each project. The Prod tab carries a red warning strip so you always notice it.
 
 </td>
 <td valign="top">
 
-### 🧹 Pano kendini temizler
-Kopyalanan değer 15/30/60/120 sn sonra silinir, ama **yalnızca pano hâlâ aynı değeri tutuyorsa**. Arada başka bir şey kopyaladıysan dokunulmaz.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 📥 İçe / dışa aktarma
-`.env`, `.csv` ve Credbar `.json` dosyalarını sürükle-bırak ile içe aktar; önizleme ve çakışma raporu ile. İstersen bir klasörü izlet, yeni dosya gelince sorsun.
-
-</td>
-<td valign="top">
-
-### 🌐 Sıfır ağ isteği
-Sunucu yok, hesap yok, telemetri yok. CSP `default-src 'self'`; uygulama internete hiç çıkmaz.
+### 🧹 Self-cleaning clipboard
+Copied values are wiped after 15/30/60/120 s, **but only if the clipboard still holds that value**. If you've copied something else in the meantime, it's left alone.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### 🧩 Dört kayıt türü
-👤 **Hesap** (kullanıcı adı, şifre, rol, URL) · 🔑 **Secret** (API key, token) · 📝 **Gizli not** · 🔗 **URL**
+### 📥 Import / export
+Drag and drop `.env`, `.csv` and Credbar `.json` files, with a preview and conflict report. Optionally watch a folder and get asked when a new file shows up.
 
 </td>
 <td valign="top">
 
-### 🎨 Yerel görünüm
-macOS'ta vibrancy'li popover, Windows'ta sistem tepsisi paneli. Açık/koyu tema sisteme göre otomatik. Dock'ta ikon yok.
+### 🌐 Zero network requests
+No server, no account, no telemetry. CSP is `default-src 'self'`; the app itself never goes online.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🧩 Four entry types
+👤 **Account** (username, password, role, URL) · 🔑 **Secret** (API key, token) · 📝 **Secret note** · 🔗 **URL**
+
+</td>
+<td valign="top">
+
+### 🎨 Native feel, two languages
+Vibrancy popover on macOS, tray panel on Windows. Light/dark theme and the **English / Turkish** UI follow your system and can be changed in Settings.
 
 </td>
 </tr>
 </table>
 
-## 📦 İndir
+## 📦 Download
 
-En son sürümü **[Releases](https://github.com/CE-zevkirlioglu/credbar/releases/latest)** sayfasından indirebilirsin:
+Use the buttons above or grab the latest build from the **[Releases](https://github.com/CE-zevkirlioglu/credbar/releases/latest)** page:
 
-| Platform | Dosya | Kurulum |
+| Platform | File | Install |
 |:--|:--|:--|
-| 🍎 **macOS** (Apple Silicon) | `Credbar_0.1.0_aarch64.dmg` | `.dmg`'yi aç, Credbar'ı **Uygulamalar**'a sürükle |
-| 🪟 **Windows** (x64) | `Credbar_0.1.0_x64-setup.exe` | Kurulumu çalıştır; Credbar sistem tepsisine yerleşir |
+| 🍎 **macOS** (Apple Silicon) | `Credbar_0.1.0_aarch64.dmg` | Open the `.dmg` and drag Credbar into **Applications** |
+| 🪟 **Windows** (x64) | `Credbar_0.1.0_x64-setup.exe` | Run the installer; Credbar settles into the system tray |
 
 > [!NOTE]
-> Derlemeler henüz kod imzalı değil.
-> - **macOS:** İlk açılışta uygulamaya sağ tıklayıp **Aç**'ı seç ya da `xattr -dr com.apple.quarantine /Applications/Credbar.app` çalıştır.
-> - **Windows:** SmartScreen uyarısında **Ek bilgi → Yine de çalıştır**'a tıkla.
+> Builds are not code-signed yet.
+> - **macOS:** On first launch, right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine /Applications/Credbar.app`.
+> - **Windows:** When SmartScreen warns you, click **More info → Run anyway**.
 
-## ⌨️ Kısayollar
+## ⌨️ Shortcuts
 
-| İşlem | 🍎 macOS | 🪟 Windows |
+| Action | 🍎 macOS | 🪟 Windows |
 |:--|:--:|:--:|
-| Paneli aç, aramaya odaklan *(ayarlanabilir)* | `⌥⌘P` | `Ctrl+Alt+P` |
-| Kayıt seç | `↑` `↓` | `↑` `↓` |
-| Ana değeri kopyala (şifre / secret / not) | `⏎` | `Enter` |
-| Kullanıcı adını kopyala | `⌘⏎` | `Ctrl+Enter` |
-| Ortam değiştir | `⌘1` … `⌘9` | `Ctrl+1` … `Ctrl+9` |
-| Yeni kayıt | `⌘N` | `Ctrl+N` |
-| Seçili kaydı düzenle | `⌘E` | `Ctrl+E` |
-| Aramaya odaklan | `⌘F` veya `/` | `Ctrl+F` veya `/` |
-| Ayarlar | `⌘,` | `Ctrl+,` |
-| Geri / aramayı temizle / paneli kapat | `Esc` | `Esc` |
+| Open the panel, focus search *(configurable)* | `⌥⌘P` | `Ctrl+Alt+P` |
+| Select an entry | `↑` `↓` | `↑` `↓` |
+| Copy the main value (password / secret / note) | `⏎` | `Enter` |
+| Copy the username | `⌘⏎` | `Ctrl+Enter` |
+| Switch environment | `⌘1` … `⌘9` | `Ctrl+1` … `Ctrl+9` |
+| New entry | `⌘N` | `Ctrl+N` |
+| Edit the selected entry | `⌘E` | `Ctrl+E` |
+| Focus search | `⌘F` or `/` | `Ctrl+F` or `/` |
+| Settings | `⌘,` | `Ctrl+,` |
+| Back / clear search / close panel | `Esc` | `Esc` |
 
-💡 Değere tıklamak da kopyalar. Sağ tık veya `⋯` menüsünden: düzenle, tüm alanları kopyala, sabitle, başka ortama taşı, çoğalt, sil.
+💡 Clicking a value copies it too. Right-click or the `⋯` menu: edit, copy all fields, pin, move to another environment, duplicate, delete.
 
-## 🛡️ Güvenlik modeli
+## 🛡️ Security model
 
 ```mermaid
 flowchart LR
-    UI["🖥️ Arayüz<br/>(React)"] -- "copy_field(id, alan)" --> R["🦀 Rust çekirdeği"]
-    R -. "özet (hassas alan yok)" .-> UI
-    R -- "değer" --> CB["📋 Pano<br/>⏱ süre dolunca temizlenir"]
+    UI["🖥️ UI<br/>(React)"] -- "copy_field(id, field)" --> R["🦀 Rust core"]
+    R -. "summary (no secret fields)" .-> UI
+    R -- "value" --> CB["📋 Clipboard<br/>⏱ wiped after the timeout"]
     R <-- "AES-256-GCM" --> V[("🔒 vault.credbar")]
-    R <-- "32 byte anahtar" --> K["🔑 Anahtar Zinciri /<br/>Kimlik Bilgisi Yöneticisi"]
+    R <-- "32-byte key" --> K["🔑 Keychain /<br/>Credential Manager"]
 ```
 
-- **Arayüz hassas değerleri hiç görmez.** `get_vault_summary` şifreleri, secret'ları ve gizli notları içermez; yalnızca hangi alanların dolu olduğunu ve `sk_test_`, `ghp_` gibi gizli olmayan önekleri bildirir.
-- **Kopyalama Rust tarafında yapılır** (`copy_field`); değer webview'a taşınmaz. "Göster"e basınca yalnızca o tek değer gelir ve 20 sn sonra ya da panel odağı kaybedince yeniden maskelenir.
-- **Bellek temizliği:** Çözülmüş veri ve kayıt alanları `zeroize` ile sıfırlanır.
-- **Hassas değerler asla loglanmaz**, hata mesajlarına konmaz.
-- **Anahtar kaybolursa yeni anahtar üretilmez;** uygulama hata gösterir, verin sessizce erişilemez hâle gelmez.
+- **The UI never sees secret values.** `get_vault_summary` contains no passwords, secrets or secret notes; it only reports which fields are filled in, plus non-secret prefixes such as `sk_test_` or `ghp_`.
+- **Copying happens in Rust** (`copy_field`); the value never reaches the webview. Pressing "Show" fetches that single value, which is masked again after 20 s or when the panel loses focus.
+- **Memory hygiene:** Decrypted data and entry fields are wiped with `zeroize`.
+- **Secret values are never logged** or put into error messages.
+- **A missing key is never silently replaced;** the app shows an error instead, so your data can't become unreadable without you noticing.
 
-### 📍 Veriler nerede duruyor?
+### 📍 Where is my data?
 
 | | 🍎 macOS | 🪟 Windows |
 |:--|:--|:--|
-| Şifreli kasa | `~/Library/Application Support/com.credbar.app/vault.credbar` | `%APPDATA%\com.credbar.app\vault.credbar` |
-| Yedek | aynı klasörde `vault.credbar.bak` | aynı klasörde `vault.credbar.bak` |
-| Şifreleme anahtarı | **Anahtar Zinciri** → `com.credbar.app` / `vault-key` | **Kimlik Bilgisi Yöneticisi** → `com.credbar.app` |
+| Encrypted vault | `~/Library/Application Support/com.credbar.app/vault.credbar` | `%APPDATA%\com.credbar.app\vault.credbar` |
+| Backup | `vault.credbar.bak` in the same folder | `vault.credbar.bak` in the same folder |
+| Encryption key | **Keychain** → `com.credbar.app` / `vault-key` | **Credential Manager** → `com.credbar.app` |
 
-Dosya biçimi: `[4 byte "CRDB"][1 byte sürüm][12 byte nonce][şifreli veri + 16 byte GCM etiketi]`. Başlık *associated data* olarak bağlanır; tek bir byte değişse bile çözme başarısız olur. Yazma işlemi atomiktir (`.tmp` → `fsync` → `.bak` → `rename`), dosyalar `0600` izinle oluşturulur.
+File format: `[4 bytes "CRDB"][1 byte version][12 byte nonce][ciphertext + 16 byte GCM tag]`. The header is bound as *associated data*, so changing even a single byte makes decryption fail. Writes are atomic (`.tmp` → `fsync` → `.bak` → `rename`) and files are created with `0600` permissions.
 
-## 🛠️ Kaynaktan derleme
+## 🛠️ Building from source
 
-**Gereksinimler:** [Rust](https://rustup.rs) (stable) · Node.js 20+ · macOS'ta Xcode Command Line Tools · Windows'ta [WebView2 ve MSVC](https://tauri.app/start/prerequisites/)
+**Requirements:** [Rust](https://rustup.rs) (stable) · Node.js 20+ · Xcode Command Line Tools on macOS · [WebView2 and MSVC](https://tauri.app/start/prerequisites/) on Windows
 
 ```bash
 git clone https://github.com/CE-zevkirlioglu/credbar.git
@@ -170,14 +177,14 @@ cd credbar
 npm install
 ```
 
-| Komut | Ne yapar |
+| Command | What it does |
 |:--|:--|
-| `npm run tauri dev` | Uygulamayı geliştirme modunda başlatır |
-| `npm run dev` | Yalnızca arayüzü tarayıcıda açar (`localhost:1420`), demo verili **mock backend** ile |
-| `npm run tauri build` | Mevcut platform için sürüm derlemesi (`.app` + `.dmg` ya da `.exe`) |
+| `npm run tauri dev` | Runs the app in development mode |
+| `npm run dev` | Opens only the UI in a browser (`localhost:1420`) with a demo-data **mock backend** |
+| `npm run tauri build` | Release build for the current platform (`.app` + `.dmg`, or `.exe`) |
 
 <details>
-<summary><b>🪟 macOS'tan Windows <code>.exe</code> derlemek</b></summary>
+<summary><b>🪟 Building the Windows <code>.exe</code> on macOS</b></summary>
 
 <br/>
 
@@ -187,79 +194,83 @@ brew install llvm lld makensis
 cargo install --locked cargo-xwin
 
 export PATH="$(brew --prefix llvm)/bin:$(brew --prefix lld)/bin:$PATH"
-# makensis, yerel ayar tanımsızken çöküyor; İngilizce yerel ayar ver:
+# makensis crashes when no locale is set; use an English locale:
 export LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 npm run tauri build -- --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis
 ```
 
-Çıktı: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1.0_x64-setup.exe`
+Output: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1.0_x64-setup.exe`
 
 </details>
 
-## 🧪 Testler
+## 🧪 Tests
 
-| Komut | Kapsam |
+| Command | Covers |
 |:--|:--|
-| `cd src-tauri && cargo test` | 🦀 33 Rust testi: şifreleme, yanlış anahtar, bozuk dosya, atomik yazma, `.env` / CSV / JSON içe-dışa aktarma |
-| `npm test` | ⚛️ 17 arayüz testi: bulanık arama, sıralama, kısayollar, klavyeyle kopyalama, özette hassas veri olmaması |
+| `cd src-tauri && cargo test` | 🦀 35 Rust tests: encryption, wrong key, corrupted file, atomic writes, `.env` / CSV / JSON import & export, localisation |
+| `npm test` | ⚛️ 24 UI tests: fuzzy search, sorting, shortcuts, keyboard copy, no secrets in the summary, EN/TR dictionary completeness |
 | `npm run typecheck` | TypeScript `strict` |
 | `cd src-tauri && cargo clippy --all-targets` | Rust lint |
 
-## 🗺️ Proje yapısı
+## 🗺️ Project structure
 
 ```
-src/                     ⚛️  React arayüzü
+src/                     ⚛️  React UI
 ├─ components/           ProjectSelector, EnvironmentTabs, EntryList, EntryForm, Settings…
 ├─ store/vaultStore.ts   Zustand store
-├─ lib/                  tipli komutlar, mock backend, arama, biçimlendirme
-└─ hooks/                klavye gezintisi
-src-tauri/src/           🦀  Rust çekirdeği
+├─ lib/                  typed commands, mock backend, search, formatting
+├─ hooks/                keyboard navigation
+└─ i18n/                 English and Turkish dictionaries
+src-tauri/src/           🦀  Rust core
 ├─ vault/                model, crypto (AES-GCM), keystore, storage, VaultService
 ├─ import_export/        json, csv, dotenv
-├─ tray.rs               menü çubuğu / sistem tepsisi (platforma özel kod burada)
-├─ clipboard.rs          kopyalama + koşullu zamanlı temizleme
-├─ watcher.rs            içe aktarma klasörü izleme
-└─ commands.rs           tüm Tauri komutları
+├─ tray.rs               menu bar / system tray (platform-specific code lives here)
+├─ clipboard.rs          copying + conditional timed clearing
+├─ watcher.rs            import folder watcher
+├─ i18n.rs               EN/TR for the tray menu and error messages
+└─ commands.rs           all Tauri commands
 ```
 
 <details>
-<summary><b>🎯 Tasarım kararları</b></summary>
+<summary><b>🎯 Design decisions</b></summary>
 
 <br/>
 
-1. **Veri klasörü** Tauri'nin `app_data_dir()` fonksiyonundan gelir; bu yüzden yol bundle kimliğini (`com.credbar.app`) içerir. Hiçbir yol sabit kodlanmadı.
-2. **Token öneki:** Maskeli secret'larda `sk_test_••••` gösterimi için yalnızca gizli olmayan önek (en fazla 10 karakter ve değerin en fazla üçte biri, `_`/`-` ile biten) özete eklenir.
-3. **"Değerleri maskele" kapalıyken** değerler toplu gönderilmez; görünen her satır kendi değerini tek tek ister.
-4. **Son kullanılana göre sıralama** panel her açıldığında güncellenir; kopyaladığın anda satırlar imlecin altından kaymaz.
-5. **Esc** önce formdan/ayarlardan çıkar, sonra aramayı temizler, en son paneli kapatır (Spotlight gibi).
-6. **Arama** tüm ortamlarda yapılır ve sonuçlarda ortam rozeti görünür; aktif ortam hafifçe öne alınır. Türkçe karakterler katlanır (`ı`→`i`).
-7. **Son ortam silinemez:** Her projede en az bir ortam kalır.
-8. **CSV:** Ortam türü addan tahmin edilir (`dev/local` → Dev, `staging/qa/uat` → Staging, `prod/live` → Prod).
-9. **.env:** Aynı adlı secret varsa güncellenir, kopya oluşmaz. `export`, yorumlar, tek/çift tırnak ve çok satırlı değerler desteklenir.
-10. **JSON:** Kayıtlar `id` ile eşleşir; aynı kayıtta `updatedAt` daha yeni olan kazanır.
-11. **İzlenen klasör:** Yeni dosya gelince panel açılıp önizleme gösterir; içe aktarılan dosya silinmez, `imported/` alt klasörüne taşınır.
-12. **Oturum açılışında başlat** debug derlemelerinde uygulanmaz.
-13. **Panel** odak kaybında gizlenir; dosya seçici açıkken gizlenmez. Tepsi ikonuna tıklamadaki 250 ms'lik koruma, panelin kapanıp hemen yeniden açılmasını engeller.
-14. **macOS:** `popover` vibrancy, 12 px yuvarlak köşe, şablon (template) tepsi ikonu, sağ üstte yedek konum.
-15. **Windows:** Opak panel yüzeyi, renkli tepsi ikonu, gölgesiz pencere, sağ altta yedek konum, varsayılan kısayol `Ctrl+Alt+P`.
+1. **The data folder** comes from Tauri's `app_data_dir()`, so the path contains the bundle identifier (`com.credbar.app`). No paths are hard-coded.
+2. **Token prefix:** For masked secrets like `sk_test_••••`, only a non-secret prefix (at most 10 characters and a third of the value, ending in `_`/`-`) is added to the summary.
+3. **With "Mask values" off**, values aren't sent in bulk; each visible row requests its own value.
+4. **Sorting by last use** updates every time the panel opens, so rows don't jump under your cursor right after you copy.
+5. **Esc** first leaves the form or settings, then clears the search, and finally closes the panel (like Spotlight).
+6. **Search** covers every environment and shows an environment badge on results; the active environment gets a small boost. Turkish characters are folded (`ı`→`i`).
+7. **The last environment can't be deleted:** every project keeps at least one.
+8. **CSV:** The environment kind is inferred from its name (`dev/local` → Dev, `staging/qa/uat` → Staging, `prod/live` → Prod).
+9. **.env:** A secret with the same name is updated rather than duplicated. `export`, comments, single/double quotes and multi-line values are supported.
+10. **JSON:** Entries are matched by `id`; the one with the newer `updatedAt` wins.
+11. **Watched folder:** When a new file arrives, the panel opens with a preview; imported files are never deleted, they're moved to an `imported/` subfolder.
+12. **Launch at login** isn't applied in debug builds.
+13. **The panel** hides when it loses focus, except while a file picker is open. A 250 ms guard stops a tray click from closing and instantly reopening it.
+14. **macOS:** `popover` vibrancy, 12 px rounded corners, template tray icon, top-right fallback position.
+15. **Windows:** Opaque panel surface, coloured tray icon, no window shadow, bottom-right fallback position, default shortcut `Ctrl+Alt+P`.
+16. **Language:** Defaults to "System": Turkish if the system language is Turkish, English otherwise. It applies to both the UI and the Rust side (tray menu, error messages).
+17. **The developer link** is fixed on the Rust side, so the UI can't open arbitrary URLs. It only opens in your default browser when you click it.
 
 </details>
 
-## 🤝 Katkı
+## 🤝 Contributing
 
-Hata bildirimlerine, önerilere ve pull request'lere açığım!
+Bug reports, ideas and pull requests are all welcome!
 
-1. Repoyu fork'la ve bir dal aç: `git checkout -b ozellik/harika-fikir`
-2. Değişikliğini yap, testleri çalıştır: `npm test && (cd src-tauri && cargo test)`
-3. Commit'le ve pull request aç 🚀
+1. Fork the repo and create a branch: `git checkout -b feature/great-idea`
+2. Make your change and run the tests: `npm test && (cd src-tauri && cargo test)`
+3. Commit and open a pull request 🚀
 
-Güvenlikle ilgili bir açık bulursan lütfen herkese açık issue yerine doğrudan benimle iletişime geç.
+If you find a security issue, please contact me directly instead of opening a public issue.
 
-## 📄 Lisans
+## 📄 License
 
-[MIT](LICENSE) © Coşkun Emre Zevkirlioğlu
+[MIT](LICENSE) © Coşkun Emre Zevkirlioğlu · [cezevkirlioglu.com](https://cezevkirlioglu.com)
 
 <div align="center">
 <br/>
-<sub>Beğendiysen bir ⭐ bırakmayı unutma!</sub>
+<sub>If Credbar saves you time, consider leaving a ⭐</sub>
 </div>

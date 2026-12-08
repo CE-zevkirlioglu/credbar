@@ -116,7 +116,7 @@ fn row_to_parts(row: &CsvRow) -> (EntryType, String, Fields, Vec<String>) {
         }
     }
     let label = if row.label.trim().is_empty() {
-        if row.username.is_empty() { "İsimsiz kayıt".to_string() } else { row.username.clone() }
+        if row.username.is_empty() { crate::i18n::t("İsimsiz kayıt", "Untitled entry").to_string() } else { row.username.clone() }
     } else {
         row.label.trim().to_string()
     };
@@ -129,7 +129,7 @@ pub fn merge(vault: &mut Vault, rows: &[CsvRow]) -> ImportStats {
     let now = now_iso();
 
     for row in rows {
-        let project_name = if row.project.trim().is_empty() { "İçe aktarılan" } else { row.project.trim() };
+        let project_name = if row.project.trim().is_empty() { crate::i18n::t("İçe aktarılan", "Imported") } else { row.project.trim() };
         let env_name = if row.environment.trim().is_empty() { "Dev" } else { row.environment.trim() };
 
         let pi = match vault.projects.iter().position(|p| p.name.eq_ignore_ascii_case(project_name)) {
