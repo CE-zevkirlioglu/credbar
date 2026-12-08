@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens */
+:root {
+  color-scheme: light dark;
+  --panel: rgba(248, 248, 250, 0.82);
+  --panel-solid: #f6f6f8;
+  --raised: rgba(255, 255, 255, 0.78);
+  --field: rgba(0, 0, 0, 0.045);
+  --field-focus: rgba(255, 255, 255, 0.95);
+  --fg: #1d1d1f;
+  --fg-2: #5e5e66;
+  --fg-3: #9a9aa3;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-strong: rgba(0, 0, 0, 0.13);
+  --hover: rgba(0, 0, 0, 0.045);
+  --press: rgba(0, 0, 0, 0.08);
+  --accent: #5b5bf0;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(91, 91, 240, 0.11);
+  --accent-text: #4b4bd8;
+  --selected: rgba(91, 91, 240, 0.1);
+  --selected-ring: rgba(91, 91, 240, 0.28);
+  --success: #16a34a;
+  --danger: #e5484d;
+  --prod: #e5484d;
+  --shadow-pop: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 10px 30px -6px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --overlay: rgba(246, 246, 248, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel: rgba(30, 30, 34, 0.78);
+    --panel-solid: #1e1e22;
+    --raised: rgba(255, 255, 255, 0.055);
+    --field: rgba(255, 255, 255, 0.07);
+    --field-focus: rgba(255, 255, 255, 0.1);
+    --fg: #f2f2f5;
+    --fg-2: #a6a6b0;
+    --fg-3: #6f6f7a;
+    --line: rgba(255, 255, 255, 0.075);
+    --line-strong: rgba(255, 255, 255, 0.13);
+    --hover: rgba(255, 255, 255, 0.055);
+    --press: rgba(255, 255, 255, 0.09);
+    --accent: #7375ff;
+    --accent-soft: rgba(115, 117, 255, 0.16);
+    --accent-text: #9b9dff;
+    --selected: rgba(115, 117, 255, 0.15);
+    --selected-ring: rgba(115, 117, 255, 0.35);
+    --success: #3ecf74;
+    --danger: #ff6369;
+    --prod: #ff4d55;
+    --shadow-pop: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 12px 32px -6px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+    --overlay: rgba(20, 20, 24, 0.55);
+  }
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-field: var(--field);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-hover: var(--hover);
+  --color-press: var(--press);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-selected: var(--selected);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-prod: var(--prod);
+  --shadow-pop: var(--shadow-pop);
+}
+
+/* -------------------------------------------------------------------- base */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--fg);
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+  overflow: hidden;
+}
+
+input,
+textarea,
+select {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
+
+button {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--selected-ring);
+  outline-offset: 1px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* The real panel: translucent over native vibrancy inside Tauri. The radius
+   matches the vibrancy layer's (tauri.conf.json windowEffects.radius = 12),
+   so the corners of the transparent window stay soft. */
+.panel {
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 0.5px var(--line-strong);
+}
+
+/* Windows: no popover vibrancy, so the panel is opaque and draws its own
+   rounded corners and hairline inside the transparent window. */
+html.tauri.windows .panel {
+  background: var(--panel-solid);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* Browser preview: no native vibrancy, use a solid panel on a wallpaper. */
+html:not(.tauri) body {
+  background:
+    radial-gradient(1200px 600px at 15% 10%, rgba(99, 102, 241, 0.35), transparent 60%),
+    radial-gradient(900px 500px at 85% 90%, rgba(236, 72, 153, 0.25), transparent 60%),
+    linear-gradient(160deg, #c7cbe6, #e9dcef);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.tauri) body {
+    background:
+      radial-gradient(1200px 600px at 15% 10%, rgba(79, 70, 229, 0.35), transparent 60%),
+      radial-gradient(900px 500px at 85% 90%, rgba(190, 24, 93, 0.22), transparent 60%),
+      linear-gradient(160deg, #15162a, #24152a);
+  }
+}
+
+html:not(.tauri) .panel {
+  background: var(--panel);
+  box-shadow:
+    inset 0 0 0 0.5px var(--line-strong),
+    0 0 0 0.5px rgba(0, 0, 0, 0.2),
+    0 24px 60px -12px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+}
+
+/* Thin, overlay-style scrollbars */
+.scroll {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Masked inputs without changing the input type (keeps undo/selection). */
+.masked {
+  -webkit-text-security: disc;
+}
+
+/* ---------------------------------------------------------------- motion */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes copied {
+  0% {
+    opacity: 0;
+    transform: translateX(4px);
+  }
+  15%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.anim-pop {
+  animation: pop-in 140ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transform-origin: top;
+}
+.anim-fade {
+  animation: fade-in 160ms ease-out;
+}
+.anim-slide {
+  animation: slide-up 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.anim-copied {
+  animation: copied 1500ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-pop,
+  .anim-fade,
+  .anim-slide,
+  .anim-copied {
+    animation: none;
+  }
+}

@@ -1,0 +1,164 @@
+//! Menu bar / system tray icon and panel window behaviour.
+//! Platform-specific code (`cfg(target_os = ...)`) is kept in this module.
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use tauri::image::Image;
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{App, AppHandle, Emitter, Manager, Runtime, WebviewWindow};
+use tauri_plugin_positioner::{Position, WindowExt};
+
+pub const PANEL: &str = "main";
+pub const EVENT_PANEL_SHOWN: &str = "panel-shown";
+pub const EVENT_NAVIGATE: &str = "navigate";
+
+/// Default global shortcut: ⌥⌘P on macOS, Ctrl+Alt+P elsewhere.
+#[cfg(target_os = "macos")]
+pub const DEFAULT_SHORTCUT: &str = "Alt+Cmd+P";
+#[cfg(not(target_os = "macos"))]
+pub const DEFAULT_SHORTCUT: &str = "Ctrl+Alt+P";
+
+/// Tracks blur-hides so a click on the tray icon that caused the blur does
+/// not immediately re-open the panel, and lets the UI keep the panel open
+/// while a native dialog (file picker) is showing.
+#[derive(Default)]
+pub struct PanelState {
+    last_blur_hide: Mutex<Option<Instant>>,
+    pub keep_open: AtomicBool,
+}
+
+/// macOS: run as an accessory app (menu bar only, no Dock icon).
+/// Windows/Linux: no native shadow (it would draw a square frame around the
+/// rounded, transparent panel).
+pub fn platform_setup<R: Runtime>(app: &mut App<R>) {
+    #[cfg(target_os = "macos")]
+    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+    #[cfg(not(target_os = "macos"))]
+    if let Some(win) = app.get_webview_window(PANEL) {
+        let _ = win.set_shadow(false);
+    }
+}
+
+/// Where the panel opens when the tray position is not known yet.
+#[cfg(target_os = "macos")]
+const FALLBACK_POSITION: Position = Position::TopRight;
+#[cfg(not(target_os = "macos"))]
+const FALLBACK_POSITION: Position = Position::BottomRight;
+
+fn panel<R: Runtime>(app: &AppHandle<R>) -> Option<WebviewWindow<R>> {
+    app.get_webview_window(PANEL)
+}
+
+pub fn show_panel<R: Runtime>(app: &AppHandle<R>) {
+    let Some(win) = panel(app) else { return };
+    if win.move_window(Position::TrayCenter).is_err() {
+        // Tray position unknown yet (e.g. opened via the global shortcut
+        // before the icon was ever clicked).
+        let _ = win.move_window(FALLBACK_POSITION);
+    }
+    let _ = win.show();
+    let _ = win.set_focus();
+    let _ = app.emit(EVENT_PANEL_SHOWN, ());
+}
+
+pub fn hide_panel<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(win) = panel(app) {
+        let _ = win.hide();
+    }
+}
+
+pub fn toggle_panel<R: Runtime>(app: &AppHandle<R>) {
+    let Some(win) = panel(app) else { return };
+    if win.is_visible().unwrap_or(false) {
+        hide_panel(app);
+        return;
+    }
+    let state = app.state::<PanelState>();
+    let recently_hidden = state
+        .last_blur_hide
+        .lock()
+        .ok()
+        .and_then(|t| *t)
+        .is_some_and(|t| t.elapsed() < Duration::from_millis(250));
+    if !recently_hidden {
+        show_panel(app);
+    }
+}
+
+/// Called on window blur: hide unless a native dialog is open.
+pub fn on_blur<R: Runtime>(app: &AppHandle<R>) {
+    let state = app.state::<PanelState>();
+    if state.keep_open.load(Ordering::SeqCst) {
+        return;
+    }
+    if let Ok(mut t) = state.last_blur_hide.lock() {
+        *t = Some(Instant::now());
+    }
+    hide_panel(app);
+}
+
+pub fn navigate<R: Runtime>(app: &AppHandle<R>, view: &str) {
+    show_panel(app);
+    let _ = app.emit(EVENT_NAVIGATE, view.to_string());
+}
+
+/// macOS: monochrome template image that the system tints for light/dark
+/// menu bars. Windows/Linux: the full-colour app tile, which stays legible
+/// on both light and dark taskbars.
+fn with_platform_icon<R: Runtime>(builder: TrayIconBuilder<R>) -> tauri::Result<TrayIconBuilder<R>> {
+    #[cfg(target_os = "macos")]
+    {
+        let icon = Image::from_bytes(include_bytes!("../icons/tray-template.png"))?;
+        Ok(builder.icon_templated(icon))
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let icon = Image::from_bytes(include_bytes!("../icons/tray-color.png"))?;
+        Ok(builder.icon(icon))
+    }
+}
+
+pub fn create_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    let settings = MenuItem::with_id(app, "settings", "Ayarlar…", true, Some("CmdOrCtrl+,"))?;
+    let about = MenuItem::with_id(app, "about", "Credbar Hakkında", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Çıkış", true, Some("CmdOrCtrl+Q"))?;
+    let sep = PredefinedMenuItem::separator(app)?;
+    let menu = Menu::with_items(app, &[&settings, &about, &sep, &quit])?;
+
+
+    with_platform_icon(TrayIconBuilder::with_id("credbar-tray"))?
+        .tooltip("Credbar")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id().as_ref() {
+            "settings" => navigate(app, "settings"),
+            "about" => navigate(app, "about"),
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            let app = tray.app_handle();
+            tauri_plugin_positioner::on_tray_event(app, &event);
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                toggle_panel(app);
+            }
+        })
+        .build(app)?;
+    Ok(())
+}
+
+/// Reveals a file in Finder / Explorer.
+pub fn reveal_in_file_manager(path: &std::path::Path) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    let result = std::process::Command::new("open").arg("-R").arg(path).spawn();
+    #[cfg(target_os = "windows")]
+    let result = std::process::Command::new("explorer").arg(format!("/select,{}", path.display())).spawn();
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    let result = std::process::Command::new("xdg-open")
+        .arg(path.parent().unwrap_or(path))
+        .spawn();
+    result.map(|_| ()).map_err(|_| "Dosya yöneticisi açılamadı.".to_string())
+}
