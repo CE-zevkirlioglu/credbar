@@ -61,13 +61,13 @@ pub const DEVELOPER_URL: &str = "https://cezevkirlioglu.com";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let result = tauri::Builder::default()
-        // Must be registered first: a second launch (desktop shortcut,
-        // Start menu, Spotlight) exits right away and opens the panel of
-        // the instance that is already running.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            tray::show_panel(app);
-        }))
+    // Must be registered first: a second launch (desktop shortcut, Start
+    // menu, Spotlight) exits right away and opens the panel of the instance
+    // that is already running.
+    let builder = tauri::Builder::default().plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        tray::show_panel(app);
+    }));
+    let result = tray::platform_plugins(builder)
         .plugin(tauri_plugin_positioner::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())

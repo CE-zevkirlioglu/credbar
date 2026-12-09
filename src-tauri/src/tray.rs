@@ -47,7 +47,7 @@ pub fn platform_setup<R: Runtime>(app: &mut App<R>) {
     {
         app.set_activation_policy(tauri::ActivationPolicy::Accessory);
         if let Some(win) = app.get_webview_window(PANEL) {
-            float_over_full_screen(&win);
+            make_panel(&win);
         }
     }
     #[cfg(not(target_os = "macos"))]
@@ -56,28 +56,44 @@ pub fn platform_setup<R: Runtime>(app: &mut App<R>) {
     }
 }
 
-/// By default a window belongs to one Space, so clicking the menu bar icon
-/// while another app is full screen opened the panel on the desktop Space.
-/// Joining all Spaces as a full-screen auxiliary window, at the menu bar's
-/// level, makes it appear on top of whatever Space is active.
 #[cfg(target_os = "macos")]
-fn float_over_full_screen<R: Runtime>(win: &WebviewWindow<R>) {
-    use objc2_app_kit::{NSStatusWindowLevel, NSWindow, NSWindowCollectionBehavior};
-    let Ok(ptr) = win.ns_window() else { return };
-    if ptr.is_null() {
-        return;
-    }
-    // SAFETY: `ns_window` returns the live NSWindow backing this Tauri window;
-    // it stays alive as long as the window does, and setup runs on the main
-    // thread, where AppKit requires these calls.
-    let ns_window: &NSWindow = unsafe { &*ptr.cast::<NSWindow>() };
-    ns_window.setCollectionBehavior(
-        NSWindowCollectionBehavior::CanJoinAllSpaces
-            | NSWindowCollectionBehavior::FullScreenAuxiliary
-            | NSWindowCollectionBehavior::Stationary
-            | NSWindowCollectionBehavior::IgnoresCycle,
+tauri_nspanel::tauri_panel! {
+    panel!(CredbarPanel {
+        config: {
+            can_become_key_window: true,
+            is_floating_panel: true
+        }
+    })
+}
+
+/// A normal window belongs to one Space, and showing it activates the app,
+/// which makes macOS leave a full-screen app and jump to the desktop.
+/// As a non-activating NSPanel that joins every Space as a full-screen
+/// auxiliary window, the panel opens on top of whatever is on screen.
+#[cfg(target_os = "macos")]
+fn make_panel<R: Runtime>(win: &WebviewWindow<R>) {
+    use tauri_nspanel::objc2_app_kit::NSWindowStyleMask;
+    use tauri_nspanel::{CollectionBehavior, PanelLevel, WebviewWindowExt};
+
+    let Ok(panel) = win.to_panel::<CredbarPanel<R>>() else { return };
+    panel.set_level(PanelLevel::Floating.value());
+    let _ = panel.set_style_mask(panel.as_panel().styleMask() | NSWindowStyleMask::NonactivatingPanel);
+    panel.set_hides_on_deactivate(false);
+    panel.set_collection_behavior(
+        CollectionBehavior::new()
+            .can_join_all_spaces()
+            .full_screen_auxiliary()
+            .stationary()
+            .ignores_cycle()
+            .value(),
     );
-    ns_window.setLevel(NSStatusWindowLevel);
+}
+
+/// Registers plugins only one platform needs.
+pub fn platform_plugins<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
+    #[cfg(target_os = "macos")]
+    let builder = builder.plugin(tauri_nspanel::init());
+    builder
 }
 
 /// Where the panel opens when the tray position is not known yet.
@@ -91,15 +107,53 @@ fn panel<R: Runtime>(app: &AppHandle<R>) -> Option<WebviewWindow<R>> {
 }
 
 pub fn show_panel<R: Runtime>(app: &AppHandle<R>) {
+    // Callers include the single-instance handler, which may not run on the
+    // main thread; window and panel calls must.
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || show_panel_now(&handle));
+}
+
+fn show_panel_now<R: Runtime>(app: &AppHandle<R>) {
     let Some(win) = panel(app) else { return };
     if win.move_window(Position::TrayCenter).is_err() {
         // Tray position unknown yet (e.g. opened via the global shortcut
         // before the icon was ever clicked).
         let _ = win.move_window(FALLBACK_POSITION);
     }
+    keep_in_work_area(&win);
+    present(app, &win);
+    let _ = app.emit(EVENT_PANEL_SHOWN, ());
+}
+
+/// Never let the panel cover the menu bar (or a taskbar at the top).
+fn keep_in_work_area<R: Runtime>(win: &WebviewWindow<R>) {
+    let (Ok(pos), Ok(Some(monitor))) = (win.outer_position(), win.current_monitor()) else { return };
+    let top = monitor.work_area().position.y;
+    if pos.y < top {
+        let _ = win.set_position(tauri::PhysicalPosition::new(pos.x, top));
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn present<R: Runtime>(app: &AppHandle<R>, win: &WebviewWindow<R>) {
+    use tauri_nspanel::ManagerExt;
+    match app.get_webview_panel(PANEL) {
+        // Key window without activating the app, so a full-screen app stays put.
+        Ok(panel) => {
+            panel.order_front_regardless();
+            panel.make_key_window();
+        }
+        Err(_) => {
+            let _ = win.show();
+            let _ = win.set_focus();
+        }
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn present<R: Runtime>(_app: &AppHandle<R>, win: &WebviewWindow<R>) {
     let _ = win.show();
     let _ = win.set_focus();
-    let _ = app.emit(EVENT_PANEL_SHOWN, ());
 }
 
 pub fn hide_panel<R: Runtime>(app: &AppHandle<R>) {

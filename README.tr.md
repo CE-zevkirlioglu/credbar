@@ -26,9 +26,9 @@
 
 <br/>
 
-<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.1_aarch64.dmg"><img src="https://img.shields.io/badge/macOS_için_indir-.dmg-111111?style=for-the-badge&logo=apple&logoColor=white" alt="macOS için indir" height="40" /></a>
+<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.2_aarch64.dmg"><img src="https://img.shields.io/badge/macOS_için_indir-.dmg-111111?style=for-the-badge&logo=apple&logoColor=white" alt="macOS için indir" height="40" /></a>
 &nbsp;
-<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.1_x64-setup.exe"><img src="https://img.shields.io/badge/Windows_için_indir-.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows için indir" height="40" /></a>
+<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.2_x64-setup.exe"><img src="https://img.shields.io/badge/Windows_için_indir-.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows için indir" height="40" /></a>
 
 <br/><br/>
 
@@ -117,8 +117,8 @@ Yukarıdaki butonlarla ya da **[Releases](https://github.com/CE-zevkirlioglu/cre
 
 | Platform | Dosya | Kurulum |
 |:--|:--|:--|
-| 🍎 **macOS** (Apple Silicon) | `Credbar_0.1.1_aarch64.dmg` | `.dmg`'yi aç, Credbar'ı **Uygulamalar**'a sürükle |
-| 🪟 **Windows** (x64) | `Credbar_0.1.1_x64-setup.exe` | Kurulumu çalıştır; Credbar sistem tepsisine yerleşir |
+| 🍎 **macOS** (Apple Silicon) | `Credbar_0.1.2_aarch64.dmg` | `.dmg`'yi aç, Credbar'ı **Uygulamalar**'a sürükle |
+| 🪟 **Windows** (x64) | `Credbar_0.1.2_x64-setup.exe` | Kurulumu çalıştır; Credbar sistem tepsisine yerleşir |
 
 > [!NOTE]
 > Derlemeler ad-hoc imzalı ama henüz Apple tarafından noter onaylı değil.
@@ -204,7 +204,7 @@ export LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 npm run tauri build -- --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis
 ```
 
-Çıktı: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1.1_x64-setup.exe`
+Çıktı: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1.2_x64-setup.exe`
 
 </details>
 
