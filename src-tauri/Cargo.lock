@@ -685,7 +685,7 @@ dependencies = [
 
 [[package]]
 name = "credbar"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -693,6 +693,7 @@ dependencies = [
  "csv",
  "keyring",
  "notify",
+ "objc2-app-kit",
  "rand",
  "serde",
  "serde_json",

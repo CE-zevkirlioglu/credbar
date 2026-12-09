@@ -2,7 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, X, type LucideIcon } from "lucide-react";
+import { api } from "../lib/commands";
+import { t } from "../i18n";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -16,6 +18,11 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: "sm" | "md";
   active?: boolean;
   tone?: "default" | "success" | "danger";
+}
+
+/** ✕ in the top-right corner: hides the panel (data stays as it is). */
+export function ClosePanelButton() {
+  return <IconButton icon={X} label={t("common.closePanel")} onClick={() => void api.hidePanel()} />;
 }
 
 export function IconButton({ icon: Icon, label, size = "md", active, tone = "default", className, ...rest }: IconButtonProps) {

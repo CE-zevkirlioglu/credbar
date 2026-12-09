@@ -15,7 +15,7 @@ import { DialogHost, ToastHost } from "./components/Overlays";
 import { openNewProjectDialog, ProjectSelector } from "./components/ProjectSelector";
 import { SearchBar } from "./components/SearchBar";
 import { Settings } from "./components/Settings";
-import { Button, IconButton, Kbd } from "./components/ui";
+import { Button, ClosePanelButton, IconButton, Kbd } from "./components/ui";
 import { CredbarGlyph } from "./components/CredbarMark";
 import { dateLocale, t, useLocale } from "./i18n";
 
@@ -139,7 +139,10 @@ function ListView() {
             PROD
           </span>
         )}
-        <IconButton icon={SettingsIcon} label={`${t("common.settings")}  ${MOD},`} onClick={() => setView({ name: "settings" })} />
+        <div className="-mr-1 flex items-center">
+          <IconButton icon={SettingsIcon} label={`${t("common.settings")}  ${MOD},`} onClick={() => setView({ name: "settings" })} />
+          <ClosePanelButton />
+        </div>
       </header>
       <EnvironmentTabs />
       <SearchBar ref={searchRef} />
@@ -171,7 +174,10 @@ function NoProjects() {
     <>
       <header className="flex h-12 shrink-0 items-center justify-between px-4 pt-1">
         <span className="text-[13.5px] font-semibold tracking-[-0.01em]">Credbar</span>
-        <IconButton icon={SettingsIcon} label={t("common.settings")} onClick={() => setView({ name: "settings" })} />
+        <div className="-mr-2 flex items-center">
+          <IconButton icon={SettingsIcon} label={t("common.settings")} onClick={() => setView({ name: "settings" })} />
+          <ClosePanelButton />
+        </div>
       </header>
       <div className="min-h-0 flex-1">
         <EmptyState

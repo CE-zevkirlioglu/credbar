@@ -4,7 +4,7 @@ import { api, errorMessage } from "../lib/commands";
 import { ENV_META } from "../lib/format";
 import type { ImportOptions, ImportPreview as Preview } from "../lib/types";
 import { useVault } from "../store/vaultStore";
-import { Button, cx, IconButton, Menu, useMenu } from "./ui";
+import { Button, ClosePanelButton, cx, IconButton, Menu, useMenu } from "./ui";
 import { t, tAround } from "../i18n";
 
 function Stat({ value, label, tone }: { value: number; label: string; tone: "add" | "update" | "same" }) {
@@ -98,6 +98,7 @@ export function ImportPreview({ path, fromWatcher }: { path: string; fromWatcher
       <header className="flex h-11 shrink-0 items-center gap-1 border-b border-line px-2">
         <IconButton icon={ChevronLeft} label={t("common.back")} onClick={() => setView({ name: "list" })} />
         <h2 className="flex-1 text-[13.5px] font-semibold">{t("import.title")}</h2>
+        <ClosePanelButton />
       </header>
 
       <div className="scroll flex-1 space-y-4 px-4 py-4">

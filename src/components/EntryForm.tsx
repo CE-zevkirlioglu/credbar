@@ -4,7 +4,7 @@ import { api, errorMessage } from "../lib/commands";
 import { ENV_META, MOD } from "../lib/format";
 import type { EntryInput, EntryType, FieldName } from "../lib/types";
 import { useCurrentProject, useVault } from "../store/vaultStore";
-import { Button, cx, IconButton, inputClass, Kbd, Menu, Segmented, Switch, useMenu } from "./ui";
+import { Button, ClosePanelButton, cx, IconButton, inputClass, Kbd, Menu, Segmented, Switch, useMenu } from "./ui";
 import { t } from "../i18n";
 
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: ReactNode }) {
@@ -196,6 +196,7 @@ export function EntryForm({ entryId, initialType }: { entryId?: string; initialT
             <ChevronDown size={12} />
           </button>
         )}
+        <ClosePanelButton />
       </header>
 
       <div className={cx("scroll flex-1 space-y-3.5 px-4 py-3.5", loading && "pointer-events-none opacity-50")}>

@@ -228,6 +228,9 @@ pub struct Settings {
     pub last_environment_id: Option<String>,
     /// "auto" (follow the system), "tr" or "en".
     pub language: String,
+    /// Hide the panel when it loses focus. When false it only closes with
+    /// the ✕ button, Esc, the tray icon or the global shortcut.
+    pub close_on_blur: bool,
 }
 
 impl Default for Settings {
@@ -241,6 +244,7 @@ impl Default for Settings {
             last_project_id: None,
             last_environment_id: None,
             language: "auto".into(),
+            close_on_blur: true,
         }
     }
 }
@@ -424,6 +428,17 @@ mod tests {
         assert!(!json.contains("S3cret!"));
         assert!(json.contains("admin@test.com"));
         assert_eq!(s.secret_fields, vec!["password".to_string()]);
+    }
+
+    #[test]
+    fn close_on_blur_defaults_on_for_old_vaults() {
+        assert!(Settings::default().close_on_blur);
+        // Settings saved before this option existed have no such key.
+        let old: Settings = serde_json::from_str(r#"{"clipboardClearSeconds":30,"language":"tr"}"#).unwrap();
+        assert!(old.close_on_blur);
+        assert_eq!(old.language, "tr");
+        let off: Settings = serde_json::from_str(r#"{"closeOnBlur":false}"#).unwrap();
+        assert!(!off.close_on_blur);
     }
 
     #[test]

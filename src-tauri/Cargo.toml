@@ -1,6 +1,6 @@
 [package]
 name = "credbar"
-version = "0.1.0"
+version = "0.1.1"
 description = "Project-scoped test credentials in your menu bar"
 authors = ["Coşkun Emre Zevkirlioğlu"]
 license = "MIT"
@@ -37,6 +37,9 @@ thiserror = "2"
 sys-locale = "0.3"
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSResponder", "NSWindow"] }
 
 [dev-dependencies]
 tempfile = "3"

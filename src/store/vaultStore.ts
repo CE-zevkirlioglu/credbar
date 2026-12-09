@@ -169,7 +169,12 @@ export const useVault = create<State>((set, get) => ({
   },
 
   focusSearch() {
-    set((s) => ({ searchFocusTick: s.searchFocusTick + 1, view: s.view.name === "list" ? s.view : { name: "list" } }));
+    set((s) => {
+      // An open form or import keeps its unsaved input when the panel is
+      // hidden and shown again; only finished views go back to the list.
+      if (s.view.name === "form" || s.view.name === "import") return {};
+      return { searchFocusTick: s.searchFocusTick + 1, view: s.view.name === "list" ? s.view : { name: "list" } };
+    });
   },
 
   showToast(text, kind = "info") {

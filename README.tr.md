@@ -20,15 +20,15 @@
 
 [![AES-256-GCM](https://img.shields.io/badge/şifreleme-AES--256--GCM-5B5BF0?style=flat-square&logo=letsencrypt&logoColor=white)](#%EF%B8%8F-güvenlik-modeli)
 [![Local-first](https://img.shields.io/badge/ağ_isteği-sıfır-10B981?style=flat-square)](#%EF%B8%8F-güvenlik-modeli)
-[![Testler](https://img.shields.io/badge/testler-59_geçiyor-22C55E?style=flat-square&logo=vitest&logoColor=white)](#-testler)
+[![Testler](https://img.shields.io/badge/testler-62_geçiyor-22C55E?style=flat-square&logo=vitest&logoColor=white)](#-testler)
 [![Diller](https://img.shields.io/badge/dil-TR_·_EN-EC4899?style=flat-square)](#-özellikler)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-F59E0B?style=flat-square)](LICENSE)
 
 <br/>
 
-<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.0_aarch64.dmg"><img src="https://img.shields.io/badge/macOS_için_indir-.dmg-111111?style=for-the-badge&logo=apple&logoColor=white" alt="macOS için indir" height="40" /></a>
+<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.1_aarch64.dmg"><img src="https://img.shields.io/badge/macOS_için_indir-.dmg-111111?style=for-the-badge&logo=apple&logoColor=white" alt="macOS için indir" height="40" /></a>
 &nbsp;
-<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.0_x64-setup.exe"><img src="https://img.shields.io/badge/Windows_için_indir-.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows için indir" height="40" /></a>
+<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.1_x64-setup.exe"><img src="https://img.shields.io/badge/Windows_için_indir-.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows için indir" height="40" /></a>
 
 <br/><br/>
 
@@ -117,8 +117,8 @@ Yukarıdaki butonlarla ya da **[Releases](https://github.com/CE-zevkirlioglu/cre
 
 | Platform | Dosya | Kurulum |
 |:--|:--|:--|
-| 🍎 **macOS** (Apple Silicon) | `Credbar_0.1.0_aarch64.dmg` | `.dmg`'yi aç, Credbar'ı **Uygulamalar**'a sürükle |
-| 🪟 **Windows** (x64) | `Credbar_0.1.0_x64-setup.exe` | Kurulumu çalıştır; Credbar sistem tepsisine yerleşir |
+| 🍎 **macOS** (Apple Silicon) | `Credbar_0.1.1_aarch64.dmg` | `.dmg`'yi aç, Credbar'ı **Uygulamalar**'a sürükle |
+| 🪟 **Windows** (x64) | `Credbar_0.1.1_x64-setup.exe` | Kurulumu çalıştır; Credbar sistem tepsisine yerleşir |
 
 > [!NOTE]
 > Derlemeler ad-hoc imzalı ama henüz Apple tarafından noter onaylı değil.
@@ -204,7 +204,7 @@ export LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 npm run tauri build -- --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis
 ```
 
-Çıktı: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1.0_x64-setup.exe`
+Çıktı: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1.1_x64-setup.exe`
 
 </details>
 
@@ -212,8 +212,8 @@ npm run tauri build -- --runner cargo-xwin --target x86_64-pc-windows-msvc --bun
 
 | Komut | Kapsam |
 |:--|:--|
-| `cd src-tauri && cargo test` | 🦀 35 Rust testi: şifreleme, yanlış anahtar, bozuk dosya, atomik yazma, `.env` / CSV / JSON içe-dışa aktarma |
-| `npm test` | ⚛️ 24 arayüz testi: bulanık arama, sıralama, kısayollar, klavyeyle kopyalama, özette hassas veri olmaması, TR/EN çeviri bütünlüğü |
+| `cd src-tauri && cargo test` | 🦀 36 Rust testi: şifreleme, yanlış anahtar, bozuk dosya, atomik yazma, `.env` / CSV / JSON içe-dışa aktarma |
+| `npm test` | ⚛️ 26 arayüz testi: bulanık arama, sıralama, kısayollar, klavyeyle kopyalama, panel kapanınca korunan taslaklar, özette hassas veri olmaması, TR/EN çeviri bütünlüğü |
 | `npm run typecheck` | TypeScript `strict` |
 | `cd src-tauri && cargo clippy --all-targets` | Rust lint |
 

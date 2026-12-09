@@ -18,15 +18,15 @@
 
 [![AES-256-GCM](https://img.shields.io/badge/encryption-AES--256--GCM-5B5BF0?style=flat-square&logo=letsencrypt&logoColor=white)](#%EF%B8%8F-security-model)
 [![Local-first](https://img.shields.io/badge/network_requests-zero-10B981?style=flat-square)](#%EF%B8%8F-security-model)
-[![Tests](https://img.shields.io/badge/tests-59_passing-22C55E?style=flat-square&logo=vitest&logoColor=white)](#-tests)
+[![Tests](https://img.shields.io/badge/tests-62_passing-22C55E?style=flat-square&logo=vitest&logoColor=white)](#-tests)
 [![Languages](https://img.shields.io/badge/languages-EN_·_TR-EC4899?style=flat-square)](#-features)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](LICENSE)
 
 <br/>
 
-<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.0_aarch64.dmg"><img src="https://img.shields.io/badge/Download_for_macOS-.dmg-111111?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" height="40" /></a>
+<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.1_aarch64.dmg"><img src="https://img.shields.io/badge/Download_for_macOS-.dmg-111111?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" height="40" /></a>
 &nbsp;
-<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.0_x64-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="40" /></a>
+<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.1_x64-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="40" /></a>
 
 <br/><br/>
 
@@ -115,8 +115,8 @@ Use the buttons above or grab the latest build from the **[Releases](https://git
 
 | Platform | File | Install |
 |:--|:--|:--|
-| 🍎 **macOS** (Apple Silicon) | `Credbar_0.1.0_aarch64.dmg` | Open the `.dmg` and drag Credbar into **Applications** |
-| 🪟 **Windows** (x64) | `Credbar_0.1.0_x64-setup.exe` | Run the installer; Credbar settles into the system tray |
+| 🍎 **macOS** (Apple Silicon) | `Credbar_0.1.1_aarch64.dmg` | Open the `.dmg` and drag Credbar into **Applications** |
+| 🪟 **Windows** (x64) | `Credbar_0.1.1_x64-setup.exe` | Run the installer; Credbar settles into the system tray |
 
 > [!NOTE]
 > Builds are ad-hoc signed but not notarized by Apple yet.
@@ -202,7 +202,7 @@ export LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 npm run tauri build -- --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis
 ```
 
-Output: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1.0_x64-setup.exe`
+Output: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1.1_x64-setup.exe`
 
 </details>
 
@@ -210,8 +210,8 @@ Output: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1
 
 | Command | Covers |
 |:--|:--|
-| `cd src-tauri && cargo test` | 🦀 35 Rust tests: encryption, wrong key, corrupted file, atomic writes, `.env` / CSV / JSON import & export, localisation |
-| `npm test` | ⚛️ 24 UI tests: fuzzy search, sorting, shortcuts, keyboard copy, no secrets in the summary, EN/TR dictionary completeness |
+| `cd src-tauri && cargo test` | 🦀 36 Rust tests: encryption, wrong key, corrupted file, atomic writes, `.env` / CSV / JSON import & export, localisation |
+| `npm test` | ⚛️ 26 UI tests: fuzzy search, sorting, shortcuts, keyboard copy, drafts that survive closing the panel, no secrets in the summary, EN/TR dictionary completeness |
 | `npm run typecheck` | TypeScript `strict` |
 | `cd src-tauri && cargo clippy --all-targets` | Rust lint |
 

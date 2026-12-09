@@ -77,4 +77,25 @@ describe("Credbar UI (mock backend)", () => {
     expect(screen.getByRole("button", { name: /cezevkirlioglu\.com/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Quit" }).className).toContain("bg-danger");
   });
+
+  it("keeps an unsaved new entry when the panel is hidden and shown again", async () => {
+    await renderApp();
+    fireEvent.click(screen.getByRole("button", { name: /New entry/ }));
+    await screen.findByRole("heading", { name: "New entry" });
+    fireEvent.change(screen.getAllByRole("textbox")[0] as HTMLInputElement, { target: { value: "Draft account" } });
+    // What the backend's "panel-shown" / global shortcut events trigger:
+    await act(async () => useVault.getState().focusSearch());
+    expect(useVault.getState().view.name).toBe("form");
+    expect(screen.getByDisplayValue("Draft account")).toBeInTheDocument();
+  });
+
+  it("has a close button next to settings and a close behaviour setting", async () => {
+    await renderApp();
+    expect(screen.getByRole("button", { name: "Close panel" })).toBeInTheDocument();
+    await act(async () => useVault.getState().setView({ name: "settings" }));
+    fireEvent.click(await screen.findByRole("radio", { name: "Only with ✕" }));
+    await waitFor(() => expect(useVault.getState().summary?.settings.closeOnBlur).toBe(false));
+    fireEvent.click(screen.getByRole("radio", { name: "On click outside" }));
+    await waitFor(() => expect(useVault.getState().summary?.settings.closeOnBlur).toBe(true));
+  });
 });

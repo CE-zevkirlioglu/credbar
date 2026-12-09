@@ -133,6 +133,7 @@ export function createMockBackend(): Backend {
     lastProjectId: projects[0]?.id ?? null,
     lastEnvironmentId: projects[0]?.environments[1]?.id ?? null,
     language: "auto",
+    closeOnBlur: true,
   };
 
   const findEnv = (id: string) => {

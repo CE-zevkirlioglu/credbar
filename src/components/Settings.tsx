@@ -7,7 +7,7 @@ import { t } from "../i18n";
 import type { ExportFormat } from "../lib/types";
 import { useVault } from "../store/vaultStore";
 import { CredbarAppIcon } from "./CredbarMark";
-import { Button, cx, IconButton, Segmented, Switch } from "./ui";
+import { Button, ClosePanelButton, cx, IconButton, Segmented, Switch } from "./ui";
 
 function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
@@ -118,6 +118,7 @@ export function Settings({ section }: { section?: "about" }) {
       <header className="flex h-11 shrink-0 items-center gap-1 border-b border-line px-2">
         <IconButton icon={ChevronLeft} label={t("common.back")} onClick={() => setView({ name: "list" })} />
         <h2 className="flex-1 text-[13.5px] font-semibold">{t("common.settings")}</h2>
+        <ClosePanelButton />
       </header>
 
       <div ref={scrollRef} className="scroll flex-1 space-y-4 px-3.5 py-3.5">
@@ -145,6 +146,18 @@ export function Settings({ section }: { section?: "about" }) {
               value={s.clipboardClearSeconds}
               onChange={(v) => void update({ clipboardClearSeconds: v })}
               options={CLIPBOARD_SECONDS.map((n) => ({ value: n as number, label: n === 0 ? t("settings.off") : t("settings.seconds", { n }) }))}
+            />
+          </div>
+          <div className="px-3 py-2.5">
+            <div className="mb-2 text-[13px] text-fg">{t("settings.closeBehavior")}</div>
+            <Segmented
+              className="w-full"
+              value={s.closeOnBlur ? "blur" : "button"}
+              onChange={(v) => void update({ closeOnBlur: v === "blur" })}
+              options={[
+                { value: "blur", label: t("settings.closeOnBlur") },
+                { value: "button", label: t("settings.closeWithButton") },
+              ]}
             />
           </div>
           <Row label={t("settings.shortcut")} description={t("settings.shortcutDesc")}>
@@ -195,7 +208,7 @@ export function Settings({ section }: { section?: "about" }) {
           <div className="flex items-center gap-3 px-3 py-3">
             <CredbarAppIcon size={40} />
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-semibold text-fg">Credbar 0.1.0</div>
+              <div className="text-[13px] font-semibold text-fg">Credbar 0.1.1</div>
               <div className="text-[11.5px] text-fg-2">{t("settings.tagline")}</div>
             </div>
           </div>

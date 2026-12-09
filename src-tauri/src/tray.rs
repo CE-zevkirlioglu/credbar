@@ -28,18 +28,56 @@ pub const DEFAULT_SHORTCUT: &str = "Ctrl+Alt+P";
 pub struct PanelState {
     last_blur_hide: Mutex<Option<Instant>>,
     pub keep_open: AtomicBool,
+    /// Set when the user turned off "close on click outside".
+    pub stay_open: AtomicBool,
 }
 
-/// macOS: run as an accessory app (menu bar only, no Dock icon).
+impl PanelState {
+    pub fn set_close_on_blur(&self, close: bool) {
+        self.stay_open.store(!close, Ordering::SeqCst);
+    }
+}
+
+/// macOS: run as an accessory app (menu bar only, no Dock icon) and let the
+/// panel open above full-screen apps.
 /// Windows/Linux: no native shadow (it would draw a square frame around the
 /// rounded, transparent panel).
 pub fn platform_setup<R: Runtime>(app: &mut App<R>) {
     #[cfg(target_os = "macos")]
-    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+    {
+        app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+        if let Some(win) = app.get_webview_window(PANEL) {
+            float_over_full_screen(&win);
+        }
+    }
     #[cfg(not(target_os = "macos"))]
     if let Some(win) = app.get_webview_window(PANEL) {
         let _ = win.set_shadow(false);
     }
+}
+
+/// By default a window belongs to one Space, so clicking the menu bar icon
+/// while another app is full screen opened the panel on the desktop Space.
+/// Joining all Spaces as a full-screen auxiliary window, at the menu bar's
+/// level, makes it appear on top of whatever Space is active.
+#[cfg(target_os = "macos")]
+fn float_over_full_screen<R: Runtime>(win: &WebviewWindow<R>) {
+    use objc2_app_kit::{NSStatusWindowLevel, NSWindow, NSWindowCollectionBehavior};
+    let Ok(ptr) = win.ns_window() else { return };
+    if ptr.is_null() {
+        return;
+    }
+    // SAFETY: `ns_window` returns the live NSWindow backing this Tauri window;
+    // it stays alive as long as the window does, and setup runs on the main
+    // thread, where AppKit requires these calls.
+    let ns_window: &NSWindow = unsafe { &*ptr.cast::<NSWindow>() };
+    ns_window.setCollectionBehavior(
+        NSWindowCollectionBehavior::CanJoinAllSpaces
+            | NSWindowCollectionBehavior::FullScreenAuxiliary
+            | NSWindowCollectionBehavior::Stationary
+            | NSWindowCollectionBehavior::IgnoresCycle,
+    );
+    ns_window.setLevel(NSStatusWindowLevel);
 }
 
 /// Where the panel opens when the tray position is not known yet.
@@ -91,7 +129,7 @@ pub fn toggle_panel<R: Runtime>(app: &AppHandle<R>) {
 /// Called on window blur: hide unless a native dialog is open.
 pub fn on_blur<R: Runtime>(app: &AppHandle<R>) {
     let state = app.state::<PanelState>();
-    if state.keep_open.load(Ordering::SeqCst) {
+    if state.keep_open.load(Ordering::SeqCst) || state.stay_open.load(Ordering::SeqCst) {
         return;
     }
     if let Ok(mut t) = state.last_blur_hide.lock() {

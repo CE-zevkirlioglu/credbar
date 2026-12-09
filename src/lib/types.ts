@@ -19,6 +19,8 @@ export interface Settings {
   lastEnvironmentId: string | null;
   /** "auto" follows the system language. */
   language: "auto" | "tr" | "en";
+  /** Hide the panel when it loses focus; false = only the ✕ button closes it. */
+  closeOnBlur: boolean;
 }
 
 /** Full entry, only returned by `get_entry_for_edit`. */

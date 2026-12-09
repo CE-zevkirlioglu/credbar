@@ -97,6 +97,7 @@ pub fn run() {
                 Ok((svc, first_run)) => {
                     let settings = svc.vault.settings.clone();
                     i18n::apply(&settings.language);
+                    handle.state::<tray::PanelState>().set_close_on_blur(settings.close_on_blur);
                     if let Ok(mut slot) = state.vault.lock() {
                         *slot = Some(svc);
                     }

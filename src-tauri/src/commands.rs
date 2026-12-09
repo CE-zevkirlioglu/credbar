@@ -10,7 +10,7 @@ use std::sync::Mutex;
 use rand::seq::SliceRandom;
 use rand::Rng;
 use serde::Deserialize;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use zeroize::Zeroizing;
 
 use crate::import_export::{self, ImportOptions, ImportPreview, ImportSource, ImportStats};
@@ -171,11 +171,15 @@ pub fn update_settings(app: AppHandle, state: State<'_, AppState>, settings: Set
     if old.launch_at_login != settings.launch_at_login {
         crate::apply_autostart(&app, settings.launch_at_login)?;
     }
+    let close_on_blur = settings.close_on_blur;
     let language_changed = old.language != settings.language;
     if language_changed {
         crate::i18n::apply(&settings.language);
     }
     let saved = with_vault(&state, |v| v.update_settings(settings));
+    if saved.is_ok() {
+        app.state::<tray::PanelState>().set_close_on_blur(close_on_blur);
+    }
     if language_changed {
         let _ = tray::refresh_menu(&app);
     }
