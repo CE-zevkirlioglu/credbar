@@ -62,6 +62,12 @@ pub const DEVELOPER_URL: &str = "https://cezevkirlioglu.com";
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let result = tauri::Builder::default()
+        // Must be registered first: a second launch (desktop shortcut,
+        // Start menu, Spotlight) exits right away and opens the panel of
+        // the instance that is already running.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            tray::show_panel(app);
+        }))
         .plugin(tauri_plugin_positioner::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
@@ -157,7 +163,19 @@ pub fn run() {
             commands::get_locale,
             commands::open_developer_site,
         ])
-        .run(tauri::generate_context!());
+        .build(tauri::generate_context!())
+        .map(|app| {
+            app.run(|app, event| {
+                // macOS: opening Credbar again (Spotlight, Finder, Launchpad)
+                // while it runs sends "reopen" instead of a new launch.
+                #[cfg(target_os = "macos")]
+                if let tauri::RunEvent::Reopen { .. } = event {
+                    tray::show_panel(app);
+                }
+                #[cfg(not(target_os = "macos"))]
+                let _ = (app, event);
+            })
+        });
     if let Err(e) = result {
         eprintln!("[credbar] failed to start: {e}");
         std::process::exit(1);
