@@ -208,7 +208,7 @@ export function Settings({ section }: { section?: "about" }) {
           <div className="flex items-center gap-3 px-3 py-3">
             <CredbarAppIcon size={40} />
             <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-semibold text-fg">Credbar 0.1.2</div>
+              <div className="text-[13px] font-semibold text-fg">Credbar 0.1.3</div>
               <div className="text-[11.5px] text-fg-2">{t("settings.tagline")}</div>
             </div>
           </div>

@@ -24,9 +24,9 @@
 
 <br/>
 
-<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.2_aarch64.dmg"><img src="https://img.shields.io/badge/Download_for_macOS-.dmg-111111?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" height="40" /></a>
+<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.3_aarch64.dmg"><img src="https://img.shields.io/badge/Download_for_macOS-.dmg-111111?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" height="40" /></a>
 &nbsp;
-<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.2_x64-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="40" /></a>
+<a href="https://github.com/CE-zevkirlioglu/credbar/releases/latest/download/Credbar_0.1.3_x64-setup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-.exe-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="40" /></a>
 
 <br/><br/>
 
@@ -115,8 +115,8 @@ Use the buttons above or grab the latest build from the **[Releases](https://git
 
 | Platform | File | Install |
 |:--|:--|:--|
-| 🍎 **macOS** (Apple Silicon) | `Credbar_0.1.2_aarch64.dmg` | Open the `.dmg` and drag Credbar into **Applications** |
-| 🪟 **Windows** (x64) | `Credbar_0.1.2_x64-setup.exe` | Run the installer; Credbar settles into the system tray |
+| 🍎 **macOS** (Apple Silicon) | `Credbar_0.1.3_aarch64.dmg` | Open the `.dmg` and drag Credbar into **Applications** |
+| 🪟 **Windows** (x64) | `Credbar_0.1.3_x64-setup.exe` | Run the installer; Credbar settles into the system tray |
 
 > [!NOTE]
 > Builds are ad-hoc signed but not notarized by Apple yet.
@@ -202,7 +202,7 @@ export LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 npm run tauri build -- --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis
 ```
 
-Output: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1.2_x64-setup.exe`
+Output: `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/Credbar_0.1.3_x64-setup.exe`
 
 </details>
 

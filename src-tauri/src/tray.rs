@@ -30,6 +30,19 @@ pub struct PanelState {
     pub keep_open: AtomicBool,
     /// Set when the user turned off "close on click outside".
     pub stay_open: AtomicBool,
+    /// macOS: distance (points) from the screen's right edge to the tray
+    /// icon at the last click, so shortcut opens land under the icon too.
+    #[cfg(target_os = "macos")]
+    tray_offset_from_right: Mutex<Option<f64>>,
+}
+
+/// Where to put the panel when it opens.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Anchor {
+    /// Opened by clicking the tray icon: centre the panel on the cursor.
+    TrayClick,
+    /// Opened by the shortcut, a second launch, etc.
+    Remembered,
 }
 
 impl PanelState {
@@ -107,25 +120,87 @@ fn panel<R: Runtime>(app: &AppHandle<R>) -> Option<WebviewWindow<R>> {
 }
 
 pub fn show_panel<R: Runtime>(app: &AppHandle<R>) {
+    show_panel_with(app, Anchor::Remembered);
+}
+
+fn show_panel_with<R: Runtime>(app: &AppHandle<R>, anchor: Anchor) {
     // Callers include the single-instance handler, which may not run on the
     // main thread; window and panel calls must.
     let handle = app.clone();
-    let _ = app.run_on_main_thread(move || show_panel_now(&handle));
+    let _ = app.run_on_main_thread(move || show_panel_now(&handle, anchor));
 }
 
-fn show_panel_now<R: Runtime>(app: &AppHandle<R>) {
+fn show_panel_now<R: Runtime>(app: &AppHandle<R>, anchor: Anchor) {
     let Some(win) = panel(app) else { return };
+    place_panel(app, &win, anchor);
+    present(app, &win);
+    let _ = app.emit(EVENT_PANEL_SHOWN, ());
+}
+
+/// macOS: positions in AppKit points on the screen under the cursor, right
+/// below the menu bar. The positioner plugin works in physical pixels, which
+/// put the panel on the wrong screen or off screen when displays have
+/// different scale factors, and on top of the menu bar.
+#[cfg(target_os = "macos")]
+fn place_panel<R: Runtime>(app: &AppHandle<R>, win: &WebviewWindow<R>, anchor: Anchor) {
+    use tauri_nspanel::objc2::MainThreadMarker;
+    use tauri_nspanel::objc2_app_kit::{NSEvent, NSScreen, NSStatusBar};
+    use tauri_nspanel::{ManagerExt, NSPoint};
+
+    const MARGIN: f64 = 8.0;
+    let (Some(mtm), Ok(panel)) = (MainThreadMarker::new(), app.get_webview_panel(PANEL)) else {
+        let _ = win.move_window(FALLBACK_POSITION);
+        return;
+    };
+    let ns_panel = panel.as_panel();
+    let mouse = NSEvent::mouseLocation();
+    let screens = NSScreen::screens(mtm);
+    let screen = screens
+        .iter()
+        .find(|s| {
+            let f = s.frame();
+            mouse.x >= f.origin.x && mouse.x < f.origin.x + f.size.width && mouse.y >= f.origin.y && mouse.y <= f.origin.y + f.size.height
+        })
+        .or_else(|| NSScreen::mainScreen(mtm));
+    let Some(screen) = screen else { return };
+
+    let frame = screen.frame();
+    let visible = screen.visibleFrame();
+    let frame_right = frame.origin.x + frame.size.width;
+    let frame_top = frame.origin.y + frame.size.height;
+    // On a full-screen Space the menu bar is hidden and the visible frame
+    // reaches the top; keep clear of where the menu bar slides in.
+    let menu_bar = (frame_top - (visible.origin.y + visible.size.height)).max(NSStatusBar::systemStatusBar().thickness());
+    let width = ns_panel.frame().size.width;
+
+    let state = app.state::<PanelState>();
+    let centre = match anchor {
+        Anchor::TrayClick => {
+            if let Ok(mut offset) = state.tray_offset_from_right.lock() {
+                *offset = Some(frame_right - mouse.x);
+            }
+            Some(mouse.x)
+        }
+        Anchor::Remembered => state.tray_offset_from_right.lock().ok().and_then(|o| *o).map(|o| frame_right - o),
+    };
+    let min_x = visible.origin.x + MARGIN;
+    let max_x = (visible.origin.x + visible.size.width - width - MARGIN).max(min_x);
+    let x = centre.map_or(max_x, |c| c - width / 2.0).clamp(min_x, max_x);
+    ns_panel.setFrameTopLeftPoint(NSPoint::new(x, frame_top - menu_bar));
+}
+
+#[cfg(not(target_os = "macos"))]
+fn place_panel<R: Runtime>(_app: &AppHandle<R>, win: &WebviewWindow<R>, _anchor: Anchor) {
     if win.move_window(Position::TrayCenter).is_err() {
         // Tray position unknown yet (e.g. opened via the global shortcut
         // before the icon was ever clicked).
         let _ = win.move_window(FALLBACK_POSITION);
     }
-    keep_in_work_area(&win);
-    present(app, &win);
-    let _ = app.emit(EVENT_PANEL_SHOWN, ());
+    keep_in_work_area(win);
 }
 
-/// Never let the panel cover the menu bar (or a taskbar at the top).
+/// Never let the panel cover a taskbar at the top of the screen.
+#[cfg(not(target_os = "macos"))]
 fn keep_in_work_area<R: Runtime>(win: &WebviewWindow<R>) {
     let (Ok(pos), Ok(Some(monitor))) = (win.outer_position(), win.current_monitor()) else { return };
     let top = monitor.work_area().position.y;
@@ -176,7 +251,7 @@ pub fn toggle_panel<R: Runtime>(app: &AppHandle<R>) {
         .and_then(|t| *t)
         .is_some_and(|t| t.elapsed() < Duration::from_millis(250));
     if !recently_hidden {
-        show_panel(app);
+        show_panel_with(app, Anchor::TrayClick);
     }
 }
 

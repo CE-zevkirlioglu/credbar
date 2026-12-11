@@ -1,6 +1,6 @@
 [package]
 name = "credbar"
-version = "0.1.2"
+version = "0.1.3"
 description = "Project-scoped test credentials in your menu bar"
 authors = ["Coşkun Emre Zevkirlioğlu"]
 license = "MIT"
